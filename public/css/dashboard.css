@@ -107,6 +107,39 @@
   font-size: 0.82rem;
 }
 
+/* Type chips (team-card-types.js), one row. The row's height is kept
+   while they load, so the cards don't jump. */
+.team-card-types-box {
+  min-height: 22px;
+  margin-top: 0.6rem;
+}
+
+.team-card-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-card-types .pokemon-type-badge {
+  gap: 0.2rem;
+  min-height: 20px;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* "+7" and "9 types": muted, so the shared types stand out. */
+.team-card-types .team-card-type-more {
+  border: 1px solid var(--app-border);
+  background: transparent;
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .team-card-footer {
   display: flex;
   align-items: center;

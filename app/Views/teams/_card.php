@@ -73,6 +73,23 @@ $showOwner = $showOwner ?? true;
         </p>
     <?php endif; ?>
 
+    <?php
+    // Filled in by team-card-types.js from PokéAPI's type lists. The box
+    // keeps its height while they load, so the cards don't jump.
+    $cardPokemonIds = array_map(
+        static fn (array $cardPokemon): int => (int) $cardPokemon['pokemon_api_id'],
+        $team['pokemon'] ?? []
+    );
+    ?>
+    <div class="team-card-types-box">
+        <ul
+            class="team-card-types"
+            data-team-card-types="<?= htmlspecialchars(json_encode($cardPokemonIds, JSON_THROW_ON_ERROR), ENT_QUOTES, 'UTF-8') ?>"
+            aria-label="Types on <?= htmlspecialchars((string) $team['name'], ENT_QUOTES, 'UTF-8') ?>"
+            hidden
+        ></ul>
+    </div>
+
     <div class="team-card-footer">
         <p class="team-card-meta"><?= (int) $team['pokemon_count'] ?> Pokémon</p>
 

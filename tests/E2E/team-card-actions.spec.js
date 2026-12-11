@@ -103,6 +103,30 @@ test("signed in, you can like and bookmark from a card", async ({ page }) => {
   }
 });
 
+test("cards show the top types on one row, then +N", async ({ page }) => {
+  await page.goto("/u/demo_leon");
+
+  // Charizard, Gyarados, and Togekiss are all part Flying.
+  const types = page.getByRole("list", { name: `Types on ${TEAM}` });
+
+  // The team has 10 types. Flying is shared, so it comes first; as many
+  // more as fit on one row follow, and the rest are summed up as +N.
+  const chips = types.getByRole("listitem");
+
+  await expect(chips.first()).toHaveText("Flying ×3Flying, 3 Pokémon");
+  await expect(chips.last()).toHaveText(/^\+\d+and \d+ more: /);
+
+  const shownTypes = (await chips.count()) - 1;
+  const more = Number((await chips.last().innerText()).match(/\+(\d+)/)[1]);
+
+  expect(shownTypes + more).toBe(10);
+
+  // One row: every chip sits at the same height.
+  const tops = await chips.evaluateAll((items) => items.map((item) => item.offsetTop));
+
+  expect(new Set(tops).size).toBe(1);
+});
+
 test("on your own teams the bookmark is just a count", async ({ page }) => {
   await signIn(page, "demo_leon@demo.brymon.local", "DemoPass123!");
   await page.goto("/u/demo_leon");
