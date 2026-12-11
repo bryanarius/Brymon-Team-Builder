@@ -57,6 +57,38 @@ require dirname(__DIR__) . '/layouts/header.php';
         </div>
     </section>
 
+    <!-- Paste from Showdown -->
+    <section class="home-import-demo" aria-labelledby="import-demo-heading">
+        <div class="container home-import-demo-container">
+            <div class="home-import-demo-copy">
+                <p class="home-section-eyebrow">Showdown import</p>
+
+                <h2 id="import-demo-heading">
+                    Paste a team. Get the analysis in a second.
+                </h2>
+
+                <p>
+                    Copy a team from Pokémon Showdown and paste it into the
+                    builder. Brymon fills in every set and shows where the
+                    team is weak before you've played a game.
+                </p>
+
+                <ul class="home-import-demo-points">
+                    <li>Nicknames, gender, alternate forms, and Hidden Power types</li>
+                    <li>Moves a Pokémon can't learn are left out and named</li>
+                    <li>Export back to Showdown in one click</li>
+                </ul>
+
+                <a class="button button-primary" href="/teambuilder">
+                    Import your team
+                </a>
+            </div>
+
+            <?php // Animated by React (resources/ts/landing/ShowdownDemo.tsx). ?>
+            <div id="landing-showdown-root" class="landing-showdown-root"></div>
+        </div>
+    </section>
+
     <!-- Features -->
     <section
         class="home-features"

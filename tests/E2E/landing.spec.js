@@ -50,3 +50,31 @@ test("the headline and buttons work without JavaScript", async ({
     await context.close();
   }
 });
+
+test("the Showdown demo plays when it scrolls into view", async ({ page }) => {
+  await page.goto("/");
+
+  const demo = page.locator(".showdown-demo");
+
+  // Not until you get there.
+  await expect(demo).toHaveAttribute("data-phase", "waiting");
+
+  await page.locator(".home-import-demo").scrollIntoViewIfNeeded();
+
+  await expect(demo).toHaveAttribute("data-phase", "done", { timeout: 10000 });
+  await expect(demo.getByText(/3 Pokémon are weak to/)).toBeVisible();
+  await expect(demo.locator(".showdown-demo-slot.is-filled")).toHaveCount(6);
+});
+
+test("with reduce motion on, the demo shows the finished team at once", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.locator(".home-import-demo").scrollIntoViewIfNeeded();
+
+  // Well under the ~2.5 seconds the animation takes.
+  await expect(page.locator(".showdown-demo")).toHaveAttribute("data-phase", "done", {
+    timeout: 1000,
+  });
+});
