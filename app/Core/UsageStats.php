@@ -66,6 +66,33 @@ final class UsageStats
     }
 
     /**
+     * The cache directory every caller uses: CACHE_DIR, or the system temp
+     * directory.
+     */
+    public static function fromConfig(): self
+    {
+        return new self(
+            (string) Config::get('CACHE_DIR', sys_get_temp_dir() . '/brymon-cache')
+        );
+    }
+
+    /**
+     * The cached stats for $format, however old, or null if there are none.
+     * Never downloads: for pages like the home page that must not wait on
+     * a multi-megabyte fetch. The meta page keeps the cache fresh.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function cachedForFormat(string $format): ?array
+    {
+        if (!self::isSupported($format)) {
+            return null;
+        }
+
+        return $this->readCache($this->cacheDirectory . '/usage-' . $format . '.json');
+    }
+
+    /**
      * @return array<string, mixed>
      *
      * @throws \RuntimeException When the stats can't be fetched and no

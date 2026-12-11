@@ -11,11 +11,73 @@ use App\Models\Team;
 
 final class PageController extends Controller
 {
+    // Shown in the hero when there are no cached usage stats yet.
+    private const SHOWCASE_TEAM = [
+        'Garchomp',
+        'Dragapult',
+        'Gholdengo',
+        'Great Tusk',
+        'Kingambit',
+        'Corviknight',
+    ];
+
     public function home(): void
     {
         $this->view('home/index', [
             'pageTitle' => 'Brymon Team Builder',
+            'heroMeta' => self::heroMeta(),
+            'viteEntries' => ['resources/ts/landing/main.tsx'],
         ]);
+    }
+
+    /**
+     * The hero's six Pokémon: this month's most-used in OU, with each one's
+     * usage, top item, and top Tera type. Read from the usage stats cache
+     * only, so the home page never waits on a download; a fixed showcase
+     * team if nothing is cached.
+     *
+     * @return array{live: bool, formatName: string, battles: int, pokemon: list<array{name: string, usage: ?float, item: ?string, teraType: ?string}>}
+     */
+    private static function heroMeta(): array
+    {
+        try {
+            $stats = UsageStats::fromConfig()->cachedForFormat('gen9ou');
+        } catch (\Throwable $exception) {
+            error_log('Home hero: usage stats cache unreadable: ' . $exception->getMessage());
+            $stats = null;
+        }
+
+        if ($stats === null || count($stats['pokemon'] ?? []) < 6) {
+            return [
+                'live' => false,
+                'formatName' => 'OU',
+                'battles' => 0,
+                'pokemon' => array_map(
+                    static fn (string $name): array => [
+                        'name' => $name,
+                        'usage' => null,
+                        'item' => null,
+                        'teraType' => null,
+                    ],
+                    self::SHOWCASE_TEAM
+                ),
+            ];
+        }
+
+        return [
+            'live' => true,
+            'formatName' => (string) ($stats['formatName'] ?? 'OU'),
+            'battles' => (int) ($stats['battles'] ?? 0),
+            'pokemon' => array_map(
+                static fn (array $entry): array => [
+                    'name' => (string) $entry['name'],
+                    'usage' => (float) $entry['usage'],
+                    'item' => $entry['items'][0]['name'] ?? null,
+                    'teraType' => $entry['teraTypes'][0]['name'] ?? null,
+                ],
+                array_slice($stats['pokemon'], 0, 6)
+            ),
+        ];
     }
 
     public function about(): void

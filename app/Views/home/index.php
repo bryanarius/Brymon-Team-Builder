@@ -45,14 +45,14 @@ require dirname(__DIR__) . '/layouts/header.php';
                 </div>
             </div>
 
+            <?php // This month's meta team, animated by React (resources/ts/landing). ?>
             <div class="home-hero-visual">
-                <div class="home-hero-image-wrapper">
-                    <img
-                        src="/images/hero_artwork.png"
-                        alt="A team of Pokémon ready for battle"
-                        class="home-hero-image"
-                    >
-                </div>
+                <div id="landing-hero-root" class="landing-hero-root"></div>
+
+                <script type="application/json" id="landing-hero-data"><?= json_encode(
+                    $heroMeta ?? null,
+                    JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE
+                ) ?></script>
             </div>
         </div>
     </section>

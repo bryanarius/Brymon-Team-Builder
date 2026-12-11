@@ -33,7 +33,11 @@ export default defineConfig(({ command }) => ({
     // gzipped with React). Expected, and only /calc loads it.
     chunkSizeWarningLimit: 800,
     rollupOptions: {
-      input: ["resources/ts/calc/main.tsx", "resources/ts/analysis/main.tsx"],
+      input: [
+        "resources/ts/calc/main.tsx",
+        "resources/ts/analysis/main.tsx",
+        "resources/ts/landing/main.tsx",
+      ],
     },
   },
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Config;
 use App\Core\Controller;
 use App\Core\UsageStats;
 
@@ -23,12 +22,7 @@ final class UsageStatsController extends Controller
             return;
         }
 
-        $usageStats = new UsageStats(
-            (string) Config::get(
-                'CACHE_DIR',
-                sys_get_temp_dir() . '/brymon-cache'
-            )
-        );
+        $usageStats = UsageStats::fromConfig();
 
         try {
             $stats = $usageStats->forFormat($format);

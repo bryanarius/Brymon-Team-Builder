@@ -98,42 +98,204 @@
   align-items: center;
   min-height: 470px;
 }
-.home-hero-image-wrapper {
-  position: absolute;
-  top: 0;
-  right: -7rem;
-  bottom: 0;
-  left: -3rem;
-  overflow: visible;
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
-}
-.home-hero-image-wrapper::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 40%,
-    rgba(7, 19, 41, 0.15) 60%,
-    rgba(7, 19, 41, 0.45) 78%,
-    rgba(7, 19, 41, 0.85) 92%,
-    #071329 100%
-  );
-  pointer-events: none;
-}
-.home-hero-image {
+/* Hero visual: this month's meta team (React island, resources/ts/landing). */
+.landing-hero-root {
   width: 100%;
+  /* The cards' height, kept while the island loads, so nothing jumps. */
+  min-height: 430px;
+}
+
+.landing-hero {
+  position: relative;
+  margin: 0;
+}
+
+/* Soft, slowly drifting colour behind the cards. */
+.landing-hero-glow {
+  position: absolute;
+  inset: -12% -8%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 25% 30%, rgba(244, 197, 66, 0.22), transparent 42%),
+    radial-gradient(circle at 75% 65%, rgba(40, 105, 223, 0.35), transparent 45%),
+    radial-gradient(circle at 60% 15%, rgba(168, 85, 247, 0.18), transparent 40%);
+  filter: blur(20px);
+  animation: landing-glow-drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes landing-glow-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-hero-glow {
+    animation: none;
+  }
+}
+
+.landing-hero-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid rgba(91, 143, 243, 0.35);
+  border-radius: 999px;
+  background: rgba(8, 21, 44, 0.7);
+  color: #dce7f6;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.landing-hero-battles {
+  color: var(--app-muted);
+  font-weight: 500;
+}
+
+/* A pulsing "live" dot, like a broadcast. */
+.landing-hero-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
+  animation: landing-live-pulse 2s ease-out infinite;
+}
+
+@keyframes landing-live-pulse {
+  70% {
+    box-shadow: 0 0 0 8px rgba(52, 211, 153, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-hero-live-dot {
+    animation: none;
+  }
+}
+
+.landing-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-meta-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1rem 0.85rem 0.9rem;
+  border: 1px solid rgba(91, 143, 243, 0.25);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(20, 40, 78, 0.75), rgba(10, 25, 51, 0.75));
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  will-change: transform;
+}
+
+.landing-meta-card:hover {
+  border-color: rgba(244, 197, 66, 0.55);
+}
+
+.landing-meta-rank {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.75rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.landing-meta-sprite-box {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+}
+
+.landing-meta-sprite {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.45));
+  user-select: none;
+}
+
+.landing-meta-name {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.landing-meta-usage {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.landing-meta-bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.landing-meta-bar-fill {
+  display: block;
   height: 100%;
-  object-fit: cover;
-  -webkit-mask-image: radial-gradient(
-    ellipse at center,
-    black 55%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(ellipse at center, black 55%, transparent 100%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #ffda69);
+  transform-origin: left;
+}
+
+.landing-meta-percent {
+  color: #dce7f6;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-meta-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.15rem 0 0;
+  color: var(--app-muted);
+  font-size: 0.72rem;
+}
+
+.landing-meta-tera {
+  min-height: 18px;
+  padding: 0.05rem 0.4rem;
+  font-size: 0.65rem;
+  font-weight: 700;
 }
 
 /* Homepage Features */
@@ -500,8 +662,33 @@
     justify-content: center;
   }
 
-  /* Hide artwork */
+  /* The meta team goes under the headline. */
   .home-hero-visual {
+    min-height: 0;
+    margin-top: 1rem;
+  }
+  .landing-hero-root {
+    min-height: 360px;
+  }
+  .landing-hero {
+    text-align: center;
+  }
+  .landing-hero-grid {
+    gap: 0.6rem;
+  }
+  .landing-meta-card {
+    padding: 0.75rem 0.4rem 0.7rem;
+    border-radius: 14px;
+  }
+  .landing-meta-sprite-box,
+  .landing-meta-sprite {
+    width: 64px;
+    height: 64px;
+  }
+  .landing-meta-name {
+    font-size: 0.8rem;
+  }
+  .landing-meta-item {
     display: none;
   }
   .steps-grid {
