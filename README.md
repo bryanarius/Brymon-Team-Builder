@@ -53,9 +53,35 @@ Built from scratch with a **custom PHP MVC framework** (no Laravel), **PostgreSQ
 
 ![Brymon Trainer Profile](docs/screenshots/profile.png)
 
+![Brymon Followers List](docs/screenshots/followers.png)
+
+### Find Trainers
+
+Results update as you type, and an empty search shows the trainers you opened recently.
+
+![Brymon Trainer Search](docs/screenshots/trainer-search.png)
+
+![Brymon Recent Searches](docs/screenshots/recent-searches.png)
+
+### Notifications
+
+![Brymon Notifications](docs/screenshots/notifications.png)
+
 ### Shared Team
 
 ![Brymon Shared Team](docs/screenshots/shared-team.png)
+
+### Feedback and Bug Reports
+
+![Brymon Feedback Form](docs/screenshots/feedback.png)
+
+A failed Showdown import names the problem and can be reported in one click, with the paste attached.
+
+![Brymon Showdown Import Error](docs/screenshots/import-error.png)
+
+### On a Phone
+
+![Brymon on a phone: shared team, profile, trainer search, and notifications](docs/screenshots/mobile.png)
 
 </details>
 
@@ -150,8 +176,10 @@ The visual design system: layout, typography, spacing, and component styles.
 - **Damage Calculator:** damage ranges and KO chances that match Showdown's, with weather, terrain, screens, boosts, and Tera types. Load any Pokémon from your saved teams.
 - **Meta Usage Stats:** the 100 most-used Pokémon per format, with their common moves, items, spreads, and teammates.
 - **Pokédex:** search and filter every Pokémon by type, generation, region, and role.
-- **Showdown Import/Export:** handles nicknames, gender markers, alternate forms, and cosmetic forms. A failed import says which Pokémon it couldn't find and can be reported in one click.
-- **Social:** public and private teams, shareable team pages, likes, follows, trainer profiles, and a personalized feed.
+- **Showdown Import/Export:** handles nicknames, gender markers, alternate forms, cosmetic forms, and Hidden Power types. Moves a Pokémon can't learn are left out and named. A failed import says which Pokémon it couldn't find and can be reported in one click.
+- **Social:** public and private teams, shareable team pages, likes, follows, follower lists, trainer profiles, and a personalized feed.
+- **Find Trainers:** search by username or display name with results as you type, plus recent searches like Instagram.
+- **Notifications:** new followers and likes on your teams, with an unread badge on the heart in the header.
 - **Feedback:** bug reports and feature suggestions from the footer of every page, open to guests.
 
 <details>
@@ -205,8 +233,11 @@ The visual design system: layout, typography, spacing, and component styles.
 
 - Public and private teams, with read-only share pages (`/p/{id}`)
 - Likes, following, and trainer profiles (`/u/{username}`)
+- Followers and following lists, with Follow / Follow back buttons on every row
 - Profile display name, bio, and Pokémon sprite avatar
 - Dashboard feed: followed trainers, popular teams, and recent teams
+- Trainer search (`/trainers`): results update as you type and still work without JavaScript; recent searches are saved per trainer, newest first, with remove and clear all
+- Notifications (`/notifications`): new followers and team likes, newest first, with unread ones marked until you open the page
 
 ### Feedback
 
@@ -249,9 +280,10 @@ Planned as an entity-relationship diagram before the persistence layer was writt
 
 ```text
 app/
-  Controllers/     # Page, Auth, Account, Team, Profile, Dashboard, UsageStats, Feedback
+  Controllers/     # Page, Auth, Account, Team, Profile, Dashboard, UsageStats, Feedback,
+                   # Notification, Trainer, RecentSearch
   Core/            # Router, Auth, Csrf, Validator, Database, Mailer, Config, Vite
-  Models/          # Team, User, Follow, TeamLike, Feedback
+  Models/          # Team, User, Follow, TeamLike, Feedback, Notification, RecentSearch
   Views/           # templates grouped by feature, plus shared layouts
 docs/
   database/migrations/   # hand-applied SQL migrations
@@ -362,7 +394,9 @@ They cover:
 - [ ] **Version 3, in progress:** incremental modernization without a rewrite
   - [x] React + TypeScript islands for the calculator and team analysis
   - [x] Player feedback: bug reports and suggestions
-  - [ ] Follower and following lists on profiles
+  - [x] Follower and following lists on profiles
+  - [x] Notifications for new followers and likes
+  - [x] Trainer search with recent searches
   - [ ] Admin page for feedback
   - [ ] Automated accessibility checks (axe)
   - [ ] CI/CD running every test suite on each push
