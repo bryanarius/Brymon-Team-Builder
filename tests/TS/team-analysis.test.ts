@@ -13,6 +13,7 @@ import {
   listImmunities,
   listSharedWeaknesses,
   sortPokemonEntries,
+  hiddenPowerType,
   teamMoveNames,
   type PokeApiPokemon,
   type PokeApiType,
@@ -149,6 +150,16 @@ test("team types are grouped, most common first", () => {
     { type: "water", pokemon: [{ name: "gyarados" }] },
     { type: "psychic", pokemon: [{ name: "alakazam" }] },
   ]);
+});
+
+test("Hidden Power's type comes from its name", () => {
+  expect(hiddenPowerType("hidden-power-fire")).toBe("fire");
+  expect(hiddenPowerType("hidden-power-ice")).toBe("ice");
+
+  // Plain Hidden Power and every other move are looked up on PokéAPI.
+  expect(hiddenPowerType("hidden-power")).toBeNull();
+  expect(hiddenPowerType("flamethrower")).toBeNull();
+  expect(hiddenPowerType("hidden-power-banana")).toBeNull();
 });
 
 test("type coverage lists what the moves hit super effectively and the gaps", () => {

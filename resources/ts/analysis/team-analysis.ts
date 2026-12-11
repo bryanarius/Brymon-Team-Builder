@@ -307,6 +307,18 @@ export function teamMoveNames(teamPokemon: TeamPokemon[]): string[] {
   return [...new Set(teamPokemon.flatMap((pokemon) => pokemon.moves ?? []))];
 }
 
+/**
+ * Hidden Power's type depends on the Pokémon's IVs, so Showdown writes
+ * "Hidden Power [Fire]" (saved as hidden-power-fire), and PokéAPI only has a
+ * plain hidden-power. The type is in the name, so read it from there.
+ * Null for every other move, which PokéAPI is asked about as usual.
+ */
+export function hiddenPowerType(moveName: string): PokemonType | null {
+  const type = /^hidden-power-([a-z]+)$/.exec(moveName)?.[1];
+
+  return ATTACKING_TYPES.find((attackingType) => attackingType === type) ?? null;
+}
+
 export type TypeCoverage = { covered: string[]; gaps: PokemonType[] };
 
 /**

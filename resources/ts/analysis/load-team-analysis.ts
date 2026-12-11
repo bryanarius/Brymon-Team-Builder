@@ -9,6 +9,7 @@ import {
   computeRoleBalance,
   findTypeCoverage,
   groupTeamTypes,
+  hiddenPowerType,
   listImmunities,
   listSharedWeaknesses,
   teamMoveNames,
@@ -89,9 +90,35 @@ export async function loadTeamAnalysis(
 }
 
 // PokéAPI's /type data for each type the team has a move of.
+//
+// A move PokéAPI can't find (or a failed request for one) is left out of
+// type coverage rather than failing the whole analysis: moves only feed
+// coverage, and one odd move once blanked the panel during a live demo.
 async function fetchMoveTypeData(team: TeamPokemon[]) {
-  const moves = await Promise.all(teamMoveNames(team).map(fetchMove));
-  const moveTypes = new Set(moves.map((move) => move.type.name));
+  const moveNames = teamMoveNames(team);
+  const results = await Promise.allSettled(moveNames.map(fetchMoveType));
+  const moveTypes = new Set<string>();
+
+  results.forEach((result, index) => {
+    if (result.status === "fulfilled") {
+      moveTypes.add(result.value);
+    } else {
+      console.warn(
+        `Type coverage leaves out ${moveNames[index]}:`,
+        result.reason,
+      );
+    }
+  });
 
   return Promise.all([...moveTypes].map(fetchType));
+}
+
+function fetchMoveType(moveName: string): Promise<string> {
+  const hiddenPower = hiddenPowerType(moveName);
+
+  if (hiddenPower) {
+    return Promise.resolve(hiddenPower);
+  }
+
+  return fetchMove(moveName).then((move) => move.type.name);
 }

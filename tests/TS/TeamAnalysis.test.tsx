@@ -89,6 +89,33 @@ test("each PokéAPI resource is requested once, even when two parts need it", as
   expect(fireRequests).toHaveLength(1);
 });
 
+test("Hidden Power and moves PokéAPI can't find don't stop the analysis", async () => {
+  // brymonteambuilder.com/p/27 had Hidden Power Fire, which PokéAPI has no
+  // move for, and the whole panel showed an error.
+  const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+  await renderTeamAnalysis([
+    { pokemonApiId: 6, name: "charizard", ability: "blaze", moves: ["hidden-power-fire", "not-a-real-move"] },
+    { pokemonApiId: 130, name: "gyarados", ability: "intimidate", moves: [] },
+  ]);
+  await screen.findByRole("heading", { name: "Type Coverage" });
+
+  // Hidden Power Fire counts as Fire, without asking PokéAPI about it.
+  expect(card("Type Coverage").getByText("Steel")).toBeInTheDocument();
+  expect(
+    fetchMock.mock.calls.filter(([url]) => url.endsWith("/move/hidden-power-fire")),
+  ).toHaveLength(0);
+
+  // The unknown move is left out, and the rest of the analysis is there.
+  expect(screen.getByRole("heading", { name: "Defensive Coverage" })).toBeInTheDocument();
+  expect(consoleWarn).toHaveBeenCalledWith(
+    "Type coverage leaves out not-a-real-move:",
+    expect.any(Error),
+  );
+
+  consoleWarn.mockRestore();
+});
+
 test("a failed request shows an error instead of the analysis", async () => {
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 
