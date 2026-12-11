@@ -1739,6 +1739,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const parsedTeam = parseShowdownTeam(showdownImportText.value);
 
       const importedSlots = [null, null, null, null, null, null];
+      const droppedMoves = [];
 
       for (let index = 0; index < parsedTeam.length; index++) {
         const imported = parsedTeam[index];
@@ -1753,11 +1754,23 @@ document.addEventListener("DOMContentLoaded", () => {
         pokemon.ability = imported.ability || pokemon.ability;
         pokemon.nature = imported.nature;
 
+        // Only moves it can learn; the rest are named after the import.
+        const moves = splitImportedMoves(
+          imported.moves,
+          pokemon.availableMoves,
+        );
+
+        moves.dropped.forEach((move) => {
+          droppedMoves.push(
+            `${formatPokemonName(pokemon.name)}: ${formatPokemonName(move)}`,
+          );
+        });
+
         pokemon.moves = [
-          imported.moves[0] ?? "",
-          imported.moves[1] ?? "",
-          imported.moves[2] ?? "",
-          imported.moves[3] ?? "",
+          moves.kept[0] ?? "",
+          moves.kept[1] ?? "",
+          moves.kept[2] ?? "",
+          moves.kept[3] ?? "",
         ];
 
         pokemon.evs = {
@@ -1789,10 +1802,18 @@ document.addEventListener("DOMContentLoaded", () => {
       showdownImportText.value = "";
       importShowdownDialog.close();
 
-      showToast(`${parsedTeam.length} Pokémon imported successfully.`, {
-        type: "success",
-        title: "Team imported",
-      });
+      if (droppedMoves.length > 0) {
+        // Longer than usual: there's a list to read.
+        showToast(
+          `${parsedTeam.length} Pokémon imported. Left out moves they can't learn in Brymon's move data: ${droppedMoves.join(", ")}.`,
+          { type: "info", title: "Team imported, with changes", duration: 10000 },
+        );
+      } else {
+        showToast(`${parsedTeam.length} Pokémon imported successfully.`, {
+          type: "success",
+          title: "Team imported",
+        });
+      }
     } catch (error) {
       console.error("Showdown import error:", error);
 
@@ -1802,6 +1823,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+// Showdown names Hidden Power by its type ("Hidden Power [Fire]"), which
+// PokéAPI doesn't: it has one hidden-power move, whose type comes from IVs.
+const HIDDEN_POWER_WITH_TYPE =
+  /^hidden-power-(bug|dark|dragon|electric|fairy|fighting|fire|flying|ghost|grass|ground|ice|normal|poison|psychic|rock|steel|water)$/;
+
+/**
+ * An imported set's moves, split into ones the Pokémon can learn in
+ * PokéAPI's learnset and ones it can't. Showdown import used to save any
+ * move name as written, so a typo or an illegal move went into the team
+ * unnoticed.
+ */
+function splitImportedMoves(moves, availableMoves) {
+  const learnable = new Set(availableMoves);
+  const kept = [];
+  const dropped = [];
+
+  moves.forEach((move) => {
+    const isLearnable =
+      learnable.has(move) ||
+      (HIDDEN_POWER_WITH_TYPE.test(move) && learnable.has("hidden-power"));
+
+    (isLearnable ? kept : dropped).push(move);
+  });
+
+  return { kept, dropped };
+}
 
 function parseShowdownTeam(text) {
   const normalizedText = String(text).replace(/\r\n/g, "\n").trim();

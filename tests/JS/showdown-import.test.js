@@ -24,7 +24,7 @@ function loadBrowserScripts(...files) {
   });
 
   return vm.runInContext(
-    "({ parseShowdownTeam, formatPokemonForShowdown, fromShowdownSpecies, normalizeShowdownName })",
+    "({ parseShowdownTeam, formatPokemonForShowdown, fromShowdownSpecies, normalizeShowdownName, splitImportedMoves })",
     context,
   );
 }
@@ -34,6 +34,7 @@ const {
   formatPokemonForShowdown,
   fromShowdownSpecies,
   normalizeShowdownName,
+  splitImportedMoves,
 } = loadBrowserScripts("pokemon-forms.js", "team-builder.js");
 
 function readFixture(name) {
@@ -135,4 +136,34 @@ test("exports use names Showdown can import again", () => {
     "Vulpix-Alola",
     "Sylveon",
   ]);
+});
+
+test("imported moves the Pokémon can't learn are left out", () => {
+  const charizardMoves = ["flamethrower", "air-slash", "roost", "hidden-power"];
+
+  const { kept, dropped } = splitImportedMoves(
+    ["flamethrower", "surf", "roost", "flamethrowr"],
+    charizardMoves,
+  );
+
+  // Copied out of the vm context, whose arrays deepEqual treats as foreign.
+  assert.deepEqual([...kept], ["flamethrower", "roost"]);
+  assert.deepEqual([...dropped], ["surf", "flamethrowr"]);
+});
+
+test("Hidden Power with a type counts if the Pokémon learns Hidden Power", () => {
+  assert.deepEqual(
+    [...splitImportedMoves(["hidden-power-fire"], ["hidden-power"]).kept],
+    ["hidden-power-fire"],
+  );
+
+  // Not without Hidden Power in its learnset, and not with a made-up type.
+  assert.deepEqual(
+    [...splitImportedMoves(["hidden-power-fire"], ["tackle"]).dropped],
+    ["hidden-power-fire"],
+  );
+  assert.deepEqual(
+    [...splitImportedMoves(["hidden-power-banana"], ["hidden-power"]).dropped],
+    ["hidden-power-banana"],
+  );
 });

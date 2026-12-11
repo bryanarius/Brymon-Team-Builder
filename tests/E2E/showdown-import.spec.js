@@ -73,6 +73,29 @@ test("Ogerpon's mask forms import and export by Showdown's names", async ({
   expect(exported).toContain("Bluebell (Ogerpon-Wellspring) @ Wellspring Mask");
 });
 
+test("moves a Pokémon can't learn are left out and named", async ({
+  page,
+  context,
+}) => {
+  await openTeamBuilder(page, context);
+  await importTeam(
+    page,
+    "Charizard @ Heavy-Duty Boots\n- Flamethrower\n- Spore\n- Hidden Power [Ice]\n- Roost",
+  );
+
+  // Charizard can't learn Spore. Hidden Power [Ice] is Showdown's name for
+  // Hidden Power, which it can.
+  await expect(page.getByText("Team imported, with changes")).toBeVisible();
+  await expect(
+    page.getByText(/Left out moves they can't learn.*Charizard: Spore\./),
+  ).toBeVisible();
+
+  await expect(page.locator("#pokemon-move-1")).toHaveValue("Flamethrower");
+  await expect(page.locator("#pokemon-move-2")).toHaveValue("Hidden Power Ice");
+  await expect(page.locator("#pokemon-move-3")).toHaveValue("Roost");
+  await expect(page.locator("#pokemon-move-4")).toHaveValue("");
+});
+
 test("an unknown Pokémon names itself in the error", async ({
   page,
   context,
