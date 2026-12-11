@@ -287,6 +287,59 @@ final class Team
     }
 
     /**
+     * Teams $userId bookmarked, newest bookmark first, shaped like the
+     * dashboard feed. Only teams that are still public: one made private
+     * drops out, and comes back if it's made public again.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function findPublicBookmarkedBy(int $userId, int $limit, int $offset = 0): array
+    {
+        $statement = $this->database->prepare(
+            '
+            SELECT
+                teams.id,
+                teams.user_id,
+                teams.name,
+                teams.notes,
+                teams.created_at,
+                teams.updated_at,
+                users.username,
+                users.display_name,
+                users.avatar_pokemon_id,
+                team_bookmarks.created_at AS bookmarked_at,
+                COUNT(DISTINCT team_pokemon.id)::int AS pokemon_count,
+                COUNT(DISTINCT team_likes.id)::int AS like_count
+            FROM team_bookmarks
+            JOIN teams
+                ON teams.id = team_bookmarks.team_id
+            JOIN users
+                ON users.id = teams.user_id
+            LEFT JOIN team_pokemon
+                ON team_pokemon.team_id = teams.id
+            LEFT JOIN team_likes
+                ON team_likes.team_id = teams.id
+            WHERE team_bookmarks.user_id = :user_id
+            AND teams.is_public = TRUE
+            GROUP BY teams.id, users.username, users.display_name,
+                users.avatar_pokemon_id, team_bookmarks.id
+            -- id breaks ties, so pages never repeat or skip a team.
+            ORDER BY team_bookmarks.created_at DESC, team_bookmarks.id DESC
+            LIMIT :limit OFFSET :offset
+            '
+        );
+
+        $statement->bindValue('user_id', $userId, PDO::PARAM_INT);
+        $statement->bindValue('limit', max(0, $limit), PDO::PARAM_INT);
+        $statement->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
+        $statement->execute();
+
+        return $this->attachPokemon(
+            $statement->fetchAll(PDO::FETCH_ASSOC)
+        );
+    }
+
+    /**
      * @param array<int, array<string, mixed>> $teams
      * @return array<int, array<string, mixed>>
      */
