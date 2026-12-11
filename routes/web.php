@@ -106,6 +106,8 @@ $router->post('/teams/{id}/delete', [TeamController::class,'destroy',]);
 $router->post('/teams/{id}/visibility', [TeamController::class, 'setVisibility']);
 $router->post('/teams/{id}/like', [TeamController::class, 'like']);
 $router->post('/teams/{id}/unlike', [TeamController::class, 'unlike']);
+$router->post('/teams/{id}/bookmark', [TeamController::class, 'bookmark']);
+$router->post('/teams/{id}/unbookmark', [TeamController::class, 'unbookmark']);
 
 /*
 |--------------------------------------------------------------------------

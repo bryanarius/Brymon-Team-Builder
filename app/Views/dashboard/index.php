@@ -71,4 +71,12 @@ $showOwner = true;
     </div>
 </main>
 
+<?php // For the like and bookmark buttons on the cards (team-card-actions.js). ?>
+<script>
+    window.BRYMON_CSRF_TOKEN = <?= json_encode(
+        \App\Core\Csrf::token(),
+        JSON_THROW_ON_ERROR
+    ) ?>;
+</script>
+
 <?php require dirname(__DIR__) . '/layouts/footer.php'; ?>

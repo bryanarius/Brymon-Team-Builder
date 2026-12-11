@@ -9,6 +9,7 @@ use App\Core\Config;
 use App\Core\Controller;
 use App\Models\Team;
 use App\Models\TeamLike;
+use App\Models\TeamBookmark;
 use App\Core\Validator;
 use App\Core\Csrf;
 
@@ -626,6 +627,68 @@ final class TeamController extends Controller
         $this->sendJson([
             'liked' => $liked,
             'like_count' => $likeModel->countForTeam((int) $teamId),
+        ], 200);
+    }
+
+    public function bookmark(string $id): void
+    {
+        $this->toggleBookmark($id, true);
+    }
+
+    public function unbookmark(string $id): void
+    {
+        $this->toggleBookmark($id, false);
+    }
+
+    /**
+     * Bookmarks are for other trainers' public teams; TeamBookmark
+     * enforces that in its query. Removing one always works, even after
+     * the team was made private.
+     */
+    private function toggleBookmark(string $id, bool $bookmarked): void
+    {
+        Auth::requireLogin();
+
+        header('Content-Type: application/json; charset=UTF-8');
+
+        if (!Csrf::validate($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
+            $this->sendJson([
+                'message' => 'Invalid request.',
+            ], 403);
+
+            return;
+        }
+
+        $teamId = filter_var($id, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+
+        if ($teamId === false) {
+            $this->sendJson([
+                'message' => 'Invalid team ID.',
+            ], 404);
+
+            return;
+        }
+
+        $userId = (int) $_SESSION['user_id'];
+        $bookmarkModel = new TeamBookmark();
+
+        if ($bookmarked) {
+            if (!$bookmarkModel->bookmark($userId, $teamId)) {
+                $this->sendJson([
+                    'message' => "This team can't be bookmarked.",
+                ], 404);
+
+                return;
+            }
+        } else {
+            $bookmarkModel->unbookmark($userId, $teamId);
+        }
+
+        $this->sendJson([
+            'bookmarked' => $bookmarked,
+            'bookmark_count' => $bookmarkModel->countForTeam($teamId),
         ], 200);
     }
 

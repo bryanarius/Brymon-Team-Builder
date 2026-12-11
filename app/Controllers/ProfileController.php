@@ -39,10 +39,12 @@ final class ProfileController extends Controller
             ? (int) $_SESSION['user_id']
             : null;
 
+        $teams = $teamModel->findPublicByUserId($profileUserId);
+
         $this->view('profile/show', [
             'pageTitle' => '@' . $profileUser['username'],
             'profileUser' => $profileUser,
-            'teams' => $teamModel->findPublicByUserId($profileUserId),
+            'teams' => $teams,
             'followerCount' => $followModel->countFollowers($profileUserId),
             'followingCount' => $followModel->countFollowing($profileUserId),
             'viewerLoggedIn' => Auth::check(),
@@ -52,7 +54,7 @@ final class ProfileController extends Controller
             // They follow the viewer, so the button says "Follow back".
             'followsViewer' => $viewerId !== null
                 && $followModel->isFollowing($profileUserId, $viewerId),
-        ]);
+        ] + self::teamCardViewerState($viewerId, $teams));
     }
 
     public function followers(string $username): void

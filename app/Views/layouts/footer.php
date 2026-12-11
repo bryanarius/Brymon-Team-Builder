@@ -60,6 +60,7 @@
 <script src="/js/pokedex.js" defer></script>
 <script src="/js/meta.js" defer></script>
 <script src="/js/profile.js" defer></script>
+<script src="/js/team-card-actions.js" defer></script>
 <script src="/js/account.js" defer></script>
 <?php // Scripts only one page needs, e.g. a large library. ?>
 <?php foreach ($pageScripts ?? [] as $pageScript): ?>

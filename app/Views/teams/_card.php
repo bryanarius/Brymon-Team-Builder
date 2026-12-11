@@ -5,9 +5,14 @@ declare(strict_types=1);
 /**
  * Shared public-team card.
  *
- * Expects $team in scope (id, name, pokemon, pokemon_count, like_count,
- * and username when $showOwner is true). Set $showOwner = false to hide
- * the "by <trainer>" line (e.g. on that trainer's own profile page).
+ * Expects $team in scope (id, user_id, name, pokemon, pokemon_count,
+ * like_count, bookmark_count, and username when $showOwner is true). Set
+ * $showOwner = false to hide the "by <trainer>" line (e.g. on that
+ * trainer's own profile page).
+ *
+ * The like and bookmark buttons use Controller::teamCardViewerState():
+ * $teamCardViewerId, $likedTeamIds, $bookmarkedTeamIds. team-card-actions.js
+ * makes them work.
  *
  * @var array<string, mixed> $team
  */
@@ -68,9 +73,66 @@ $showOwner = $showOwner ?? true;
         </p>
     <?php endif; ?>
 
-    <p class="team-card-meta">
-        <?= (int) $team['pokemon_count'] ?> Pokémon
-        &middot; <?= (int) $team['like_count'] ?>
-        <?= (int) $team['like_count'] === 1 ? 'like' : 'likes' ?>
-    </p>
+    <div class="team-card-footer">
+        <p class="team-card-meta"><?= (int) $team['pokemon_count'] ?> Pokémon</p>
+
+        <div class="team-card-actions">
+            <?php
+            // Signed in: like any card; bookmark other trainers' teams
+            // (your own are in Saved Teams). Otherwise just the counts.
+            $cardTeamId = (int) $team['id'];
+            $cardViewerId = $teamCardViewerId ?? null;
+            $cardIsOwn = $cardViewerId !== null && (int) ($team['user_id'] ?? 0) === $cardViewerId;
+
+            $cardActions = [
+                [
+                    'action' => 'like',
+                    'icon' => 'fa-heart',
+                    'verb' => 'Like',
+                    'noun' => 'like',
+                    'count' => (int) ($team['like_count'] ?? 0),
+                    'active' => in_array($cardTeamId, $likedTeamIds ?? [], true),
+                    'clickable' => $cardViewerId !== null,
+                ],
+                [
+                    'action' => 'bookmark',
+                    'icon' => 'fa-bookmark',
+                    'verb' => 'Bookmark',
+                    'noun' => 'bookmark',
+                    'count' => (int) ($team['bookmark_count'] ?? 0),
+                    'active' => in_array($cardTeamId, $bookmarkedTeamIds ?? [], true),
+                    'clickable' => $cardViewerId !== null && !$cardIsOwn,
+                ],
+            ];
+            ?>
+
+            <?php foreach ($cardActions as $cardAction): ?>
+                <?php
+                $cardCountLabel = $cardAction['count'] . ' ' . $cardAction['noun']
+                    . ($cardAction['count'] === 1 ? '' : 's');
+                $cardIconStyle = $cardAction['active'] ? 'fa-solid' : 'fa-regular';
+                ?>
+                <?php if ($cardAction['clickable']): ?>
+                    <button
+                        type="button"
+                        class="team-card-action team-card-action--<?= $cardAction['action'] ?><?= $cardAction['active'] ? ' is-active' : '' ?>"
+                        data-team-card-action="<?= $cardAction['action'] ?>"
+                        data-team-id="<?= $cardTeamId ?>"
+                        aria-pressed="<?= $cardAction['active'] ? 'true' : 'false' ?>"
+                    >
+                        <i class="<?= $cardIconStyle ?> <?= $cardAction['icon'] ?>" aria-hidden="true"></i>
+                        <span class="visually-hidden"><?= $cardAction['verb'] ?> <?= htmlspecialchars((string) $team['name'], ENT_QUOTES, 'UTF-8') ?>,</span>
+                        <span data-team-card-count><?= $cardAction['count'] ?></span>
+                        <span class="visually-hidden" data-team-card-noun><?= $cardAction['count'] === 1 ? $cardAction['noun'] : $cardAction['noun'] . 's' ?></span>
+                    </button>
+                <?php else: ?>
+                    <span class="team-card-action team-card-action--<?= $cardAction['action'] ?> is-static" title="<?= htmlspecialchars($cardCountLabel, ENT_QUOTES, 'UTF-8') ?>">
+                        <i class="<?= $cardIconStyle ?> <?= $cardAction['icon'] ?>" aria-hidden="true"></i>
+                        <span aria-hidden="true"><?= $cardAction['count'] ?></span>
+                        <span class="visually-hidden"><?= htmlspecialchars($cardCountLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                    </span>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </div>
+    </div>
 </li>

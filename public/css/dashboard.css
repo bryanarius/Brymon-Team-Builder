@@ -58,6 +58,10 @@
 }
 
 .team-card {
+  /* A column, so the footer (margin-top: auto) lines up across a row of
+     cards even when a long team name wraps. */
+  display: flex;
+  flex-direction: column;
   padding: 1rem;
   border: 1px solid var(--app-border);
   border-radius: 12px;
@@ -103,11 +107,73 @@
   font-size: 0.82rem;
 }
 
+.team-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.3rem;
+}
+
 .team-card-meta {
-  margin: 0.3rem 0 0;
+  margin: 0;
   color: var(--app-muted);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* Like and bookmark, with their counts (team-card-actions.js). */
+.team-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.team-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0.2rem 0.45rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+button.team-card-action {
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+button.team-card-action:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+}
+
+button.team-card-action:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.team-card-action i {
+  font-size: 1rem;
+}
+
+.team-card-action--like.is-active,
+.team-card-action--like.is-active:hover {
+  color: #ff4d6d;
+}
+
+.team-card-action--bookmark.is-active,
+.team-card-action--bookmark.is-active:hover {
+  color: var(--accent);
 }
 
 .team-card-author {

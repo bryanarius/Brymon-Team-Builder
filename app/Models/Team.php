@@ -143,7 +143,12 @@ final class Team
                 teams.created_at,
                 teams.updated_at,
                 COUNT(DISTINCT team_pokemon.id)::int AS pokemon_count,
-                COUNT(DISTINCT team_likes.id)::int AS like_count
+                COUNT(DISTINCT team_likes.id)::int AS like_count,
+                (
+                    SELECT COUNT(*)
+                    FROM team_bookmarks AS counted_bookmarks
+                    WHERE counted_bookmarks.team_id = teams.id
+                )::int AS bookmark_count
             FROM teams
             LEFT JOIN team_pokemon
                 ON team_pokemon.team_id = teams.id
@@ -180,7 +185,12 @@ final class Team
                 users.display_name,
                 users.avatar_pokemon_id,
                 COUNT(DISTINCT team_pokemon.id)::int AS pokemon_count,
-                COUNT(DISTINCT team_likes.id)::int AS like_count
+                COUNT(DISTINCT team_likes.id)::int AS like_count,
+                (
+                    SELECT COUNT(*)
+                    FROM team_bookmarks AS counted_bookmarks
+                    WHERE counted_bookmarks.team_id = teams.id
+                )::int AS bookmark_count
             FROM teams
             JOIN users
                 ON users.id = teams.user_id
@@ -218,7 +228,12 @@ final class Team
                 users.display_name,
                 users.avatar_pokemon_id,
                 COUNT(DISTINCT team_pokemon.id)::int AS pokemon_count,
-                COUNT(DISTINCT team_likes.id)::int AS like_count
+                COUNT(DISTINCT team_likes.id)::int AS like_count,
+                (
+                    SELECT COUNT(*)
+                    FROM team_bookmarks AS counted_bookmarks
+                    WHERE counted_bookmarks.team_id = teams.id
+                )::int AS bookmark_count
             FROM teams
             JOIN users
                 ON users.id = teams.user_id
@@ -256,7 +271,12 @@ final class Team
                 users.display_name,
                 users.avatar_pokemon_id,
                 COUNT(DISTINCT team_pokemon.id)::int AS pokemon_count,
-                COUNT(DISTINCT team_likes.id)::int AS like_count
+                COUNT(DISTINCT team_likes.id)::int AS like_count,
+                (
+                    SELECT COUNT(*)
+                    FROM team_bookmarks AS counted_bookmarks
+                    WHERE counted_bookmarks.team_id = teams.id
+                )::int AS bookmark_count
             FROM teams
             JOIN users
                 ON users.id = teams.user_id
@@ -309,7 +329,12 @@ final class Team
                 users.avatar_pokemon_id,
                 team_bookmarks.created_at AS bookmarked_at,
                 COUNT(DISTINCT team_pokemon.id)::int AS pokemon_count,
-                COUNT(DISTINCT team_likes.id)::int AS like_count
+                COUNT(DISTINCT team_likes.id)::int AS like_count,
+                (
+                    SELECT COUNT(*)
+                    FROM team_bookmarks AS counted_bookmarks
+                    WHERE counted_bookmarks.team_id = teams.id
+                )::int AS bookmark_count
             FROM team_bookmarks
             JOIN teams
                 ON teams.id = team_bookmarks.team_id

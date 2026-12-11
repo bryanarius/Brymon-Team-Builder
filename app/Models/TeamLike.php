@@ -65,6 +65,38 @@ final class TeamLike
         return (int) $statement->fetchColumn();
     }
 
+    /**
+     * Of $teamIds, the ones $userId has liked: one query for a whole page
+     * of team cards, however many there are.
+     *
+     * @param list<int> $teamIds
+     *
+     * @return list<int>
+     */
+    public function findLikedTeamIds(int $userId, array $teamIds): array
+    {
+        if ($teamIds === []) {
+            return [];
+        }
+
+        $statement = $this->database->prepare(
+            '
+            SELECT team_id
+            FROM team_likes
+            WHERE user_id = :user_id
+            AND team_id = ANY(:team_ids::int[])
+            '
+        );
+
+        $statement->execute([
+            'user_id' => $userId,
+            // A PostgreSQL array literal of whole numbers, e.g. {3,8,21}.
+            'team_ids' => '{' . implode(',', array_map('intval', $teamIds)) . '}',
+        ]);
+
+        return array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN));
+    }
+
     public function isLikedBy(int $userId, int $teamId): bool
     {
         $statement = $this->database->prepare(
