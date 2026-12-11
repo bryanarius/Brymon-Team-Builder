@@ -20,6 +20,7 @@ final class DashboardController extends Controller
         $teamModel = new Team();
 
         $followingTeams = $teamModel->findPublicFromFollowedBy($userId, self::FEED_LIMIT);
+        $bookmarkedTeams = $teamModel->findPublicBookmarkedBy($userId, self::FEED_LIMIT);
         $popularTeams = $teamModel->findPopularPublic(self::FEED_LIMIT);
         $recentTeams = $teamModel->findRecentPublic(self::FEED_LIMIT);
 
@@ -27,8 +28,15 @@ final class DashboardController extends Controller
             'pageTitle' => 'Dashboard',
             'username' => Auth::username() ?? 'Trainer',
             'followingTeams' => $followingTeams,
+            'bookmarkedTeams' => $bookmarkedTeams,
             'popularTeams' => $popularTeams,
             'recentTeams' => $recentTeams,
-        ] + self::teamCardViewerState($userId, $followingTeams, $popularTeams, $recentTeams));
+        ] + self::teamCardViewerState(
+            $userId,
+            $followingTeams,
+            $bookmarkedTeams,
+            $popularTeams,
+            $recentTeams
+        ));
     }
 }

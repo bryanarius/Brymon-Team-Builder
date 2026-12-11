@@ -71,15 +71,32 @@ test("signed in, you can like and bookmark from a card", async ({ page }) => {
       String(bookmarks + 1),
     );
 
-    // Saved, and shown the same way on the dashboard.
+    // Saved, shown the same way on the dashboard, and listed under
+    // "Bookmarked teams".
     await page.goto("/dashboard");
     await expect(cardButton(page, "Like")).toHaveAttribute("aria-pressed", "true");
     await expect(cardButton(page, "Bookmark")).toHaveAttribute("aria-pressed", "true");
+
+    const bookmarkedSection = page.locator(".dashboard-section").filter({
+      has: page.getByRole("heading", { name: "Bookmarked teams" }),
+    });
+
+    await expect(
+      bookmarkedSection.locator(".team-card").filter({ hasText: TEAM }),
+    ).toHaveCount(1);
 
     // Every card for the team changes together, in all sections.
     await cardButton(page, "Like").click();
     await expect(
       page.getByRole("button", { name: new RegExp(`^Like ${TEAM},`), pressed: true }),
+    ).toHaveCount(0);
+
+    // Removing the bookmark takes it out of the section.
+    await cardButton(page, "Bookmark").click();
+    await expect(cardButton(page, "Bookmark")).toHaveAttribute("aria-pressed", "false");
+    await page.reload();
+    await expect(
+      bookmarkedSection.locator(".team-card").filter({ hasText: TEAM }),
     ).toHaveCount(0);
   } finally {
     await reset(page);

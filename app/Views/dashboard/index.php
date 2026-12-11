@@ -13,6 +13,12 @@ $sections = [
         'empty' => 'Follow some trainers to see their public teams here.',
     ],
     [
+        // Newest first; only you see this section.
+        'title' => 'Bookmarked teams',
+        'teams' => $bookmarkedTeams ?? [],
+        'empty' => 'Tap the bookmark on any team to keep it here.',
+    ],
+    [
         'title' => 'Popular teams',
         'teams' => $popularTeams ?? [],
         'empty' => 'No public teams yet. Make one of yours public to start.',
