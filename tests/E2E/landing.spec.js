@@ -45,7 +45,7 @@ test("the headline and buttons work without JavaScript", async ({
     await expect(
       page.getByRole("heading", { level: 1, name: /Build Your Ultimate/ }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Start Building" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Start Building", exact: true })).toBeVisible();
   } finally {
     await context.close();
   }
@@ -177,4 +177,37 @@ test("on a phone, popular teams are one row you swipe through", async ({ browser
   } finally {
     await context.close();
   }
+});
+
+test("the page ends with a call to action, not the old status sections", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  // Replaced by the feature rows and this section.
+  await expect(page.getByRole("heading", { name: "Build. Analyze. Share." })).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Built, tested, and production-ready" }),
+  ).toHaveCount(0);
+
+  const cta = page.locator(".landing-cta");
+
+  await cta.scrollIntoViewIfNeeded();
+  await expect(cta.getByRole("heading", { name: "Your next team starts here." })).toBeVisible();
+  await expect(cta.getByRole("link", { name: "Start building, it's free" })).toHaveAttribute(
+    "href",
+    "/register",
+  );
+  await expect(cta.locator(".landing-cta-sprite")).toHaveCount(6);
+
+  // Signed in, it points to building and the dashboard instead.
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("e2e@example.com");
+  await page.getByLabel("Password").fill("TestPassword123!");
+  await page.getByRole("button", { name: "Sign In" }).click();
+  await expect(page).toHaveURL("/dashboard");
+  await page.goto("/");
+
+  await expect(cta.getByRole("link", { name: "Build a team" })).toHaveAttribute("href", "/teambuilder");
+  await expect(cta.getByRole("link", { name: "Go to your dashboard" })).toBeVisible();
 });

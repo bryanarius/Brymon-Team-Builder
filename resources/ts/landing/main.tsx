@@ -1,5 +1,6 @@
 import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import { CtaSprites } from "./CtaSprites";
 import { AnalysisVisual, CalcVisual, MetaVisual, SocialVisual } from "./FeatureVisuals";
 import { HeroMetaTeam, type HeroMeta } from "./HeroMetaTeam";
 import { ShowdownDemo } from "./ShowdownDemo";
@@ -12,7 +13,8 @@ import { ShowdownDemo } from "./ShowdownDemo";
 | PHP renders the home page, its headings and buttons (so they show at
 | once, with or without JavaScript), and this month's meta team as JSON.
 | React renders the animated pieces beside them: the hero's meta team, the
-| "Paste from Showdown" demo, and the feature row visuals.
+| "Paste from Showdown" demo, the feature row visuals, and the sprites
+| behind the closing call to action.
 |
 */
 
@@ -44,6 +46,14 @@ document.querySelectorAll<HTMLElement>("[data-landing-visual]").forEach((element
     mount(element, render());
   }
 });
+
+// The closing call to action's drifting sprites: the hero's six again.
+if (meta) {
+  mount(
+    document.getElementById("landing-cta-sprites"),
+    <CtaSprites names={meta.pokemon.map((pokemon) => pokemon.name)} />,
+  );
+}
 
 revealOnScroll();
 

@@ -306,219 +306,29 @@ require dirname(__DIR__) . '/layouts/header.php';
         <?php endif; ?>
     <?php endif; ?>
 
-    <section class="how-it-works">
-        <div class="container">
-            <div class="section-heading">
-                <p class="eyebrow">
-                    How It Works
-                </p>
+    <!-- Closing call to action, over this month's meta team drifting behind. -->
+    <section class="landing-cta" aria-labelledby="cta-heading">
+        <?php // Decorative sprites, rendered by React (resources/ts/landing/CtaSprites.tsx). ?>
+        <div id="landing-cta-sprites" class="landing-cta-sprites" aria-hidden="true"></div>
 
-                <h2>
-                    Build. Analyze.
-                    <span>Share.</span>
-                </h2>
+        <div class="container landing-cta-content" data-reveal>
+            <p class="home-section-eyebrow">Free, no download</p>
 
-                <p>
-                    From a blank slate to a team the whole community
-                    can see.
-                </p>
-            </div>
+            <h2 id="cta-heading">Your next team starts here.</h2>
 
-            <div class="steps-grid">
-                <article class="step-card">
-                    <span
-                        class="step-icon"
-                        aria-hidden="true"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <circle cx="11" cy="11" r="7"></circle>
-                            <path d="m20 20-4-4"></path>
-                            <path d="M11 8v6"></path>
-                            <path d="M8 11h6"></path>
-                        </svg>
-                    </span>
-
-                    <div class="step-content">
-                        <span class="step-label">Step 1</span>
-
-                        <h3>Build your team</h3>
-
-                        <p>
-                            Search the National Dex and configure every set
-                            detail: ability, item, four moves, EVs, IVs,
-                            and nature.
-                        </p>
-                    </div>
-                </article>
-
-                <article class="step-card">
-                    <span
-                        class="step-icon"
-                        aria-hidden="true"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <path d="M4 6h16"></path>
-                            <path d="M4 12h16"></path>
-                            <path d="M4 18h16"></path>
-                            <circle cx="8" cy="6" r="1"></circle>
-                            <circle cx="14" cy="12" r="1"></circle>
-                            <circle cx="10" cy="18" r="1"></circle>
-                        </svg>
-                    </span>
-
-                    <div class="step-content">
-                        <span class="step-label">Step 2</span>
-
-                        <h3>Check the analysis</h3>
-
-                        <p>
-                            Review shared weaknesses with resistance
-                            suggestions, type coverage, and team role
-                            balance, then adjust.
-                        </p>
-                    </div>
-                </article>
-
-                <article class="step-card">
-                    <span
-                        class="step-icon"
-                        aria-hidden="true"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <circle cx="18" cy="5" r="3"></circle>
-                            <circle cx="6" cy="12" r="3"></circle>
-                            <circle cx="18" cy="19" r="3"></circle>
-                            <path d="m8.6 13.5 6.8 4"></path>
-                            <path d="m15.4 6.5-6.8 4"></path>
-                        </svg>
-                    </span>
-
-                    <div class="step-content">
-                        <span class="step-label">Step 3</span>
-
-                        <h3>Share and discover</h3>
-
-                        <p>
-                            Publish your team with a link, like and follow
-                            other trainers, and keep up with new teams from
-                            your dashboard.
-                        </p>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <!-- Product Status -->
-    <section
-        class="project-status"
-        id="project-status"
-    >
-        <div class="container">
-            <div class="status-banner status-banner--launch">
-                <span
-                    class="status-indicator"
-                    aria-hidden="true"
-                ></span>
-
-                <strong>
-                    Version 2.1
-                </strong>
-
-                <span>
-                    New from player feedback: regional forms, Mega
-                    Evolutions, a defensive coverage chart, meta usage
-                    stats, and a damage calculator.
-                </span>
-            </div>
-
-            <p class="eyebrow">
-                Product Status
+            <p>
+                Build it, check its weaknesses, see how it stacks up against
+                the meta, and share it with other trainers.
             </p>
 
-            <h2>
-                Built, tested, and production-ready
-            </h2>
-
-            <div class="status-grid">
-                <article class="status-card">
-                    <span class="status-label status-complete">
-                        Complete
-                    </span>
-
-                    <h3>Team Builder &amp; Analysis</h3>
-
-                    <p>
-                        Full competitive set editing plus type coverage,
-                        weakness resistance, and role-balance analysis.
-                    </p>
-                </article>
-
-                <article class="status-card">
-                    <span class="status-label status-complete">
-                        Complete
-                    </span>
-
-                    <h3>Pokédex</h3>
-
-                    <p>
-                        Every Pokémon with type, generation, and region
-                        filters, evolution chains, and a full Mega
-                        Evolution gallery.
-                    </p>
-                </article>
-
-                <article class="status-card">
-                    <span class="status-label status-complete">
-                        Complete
-                    </span>
-
-                    <h3>Public Teams &amp; Social</h3>
-
-                    <p>
-                        Shareable team pages, likes, trainer profiles,
-                        following, and a personalized dashboard feed.
-                    </p>
-                </article>
-
-                <article class="status-card">
-                    <span class="status-label status-complete">
-                        Complete
-                    </span>
-
-                    <h3>Regional Forms &amp; Megas</h3>
-
-                    <p>
-                        Regional forms and Mega Evolutions in the builder,
-                        analysis, and Showdown import and export.
-                    </p>
-                </article>
-
-                <article class="status-card">
-                    <span class="status-label status-complete">
-                        Complete
-                    </span>
-
-                    <h3>Competitive Tools</h3>
-
-                    <p>
-                        Smogon usage stats, Popular Sets suggestions, and
-                        a Showdown-accurate damage calculator.
-                    </p>
-                </article>
-
-                <article class="status-card">
-                    <span class="status-label status-complete">
-                        Complete
-                    </span>
-
-                    <h3>Production Ready</h3>
-
-                    <p>
-                        CSRF protection, server-side validation, email
-                        verification, and 100+ automated tests.
-                    </p>
-                </article>
+            <div class="landing-cta-actions">
+                <?php if (\App\Core\Auth::check()): ?>
+                    <a class="button button-primary" href="/teambuilder">Build a team</a>
+                    <a class="button button-secondary" href="/dashboard">Go to your dashboard</a>
+                <?php else: ?>
+                    <a class="button button-primary" href="/register">Start building, it's free</a>
+                    <a class="button button-secondary" href="/pokedex">Browse the Pokédex</a>
+                <?php endif; ?>
             </div>
         </div>
     </section>
