@@ -42,6 +42,11 @@
 }
 
 .team-card {
+  /* Positioned, so its screen-reader-only text (position: absolute) stays
+     inside the card. Without it, in the phone swipe row on the home page,
+     that text was placed relative to <body> and stretched the page
+     sideways. */
+  position: relative;
   /* A column, so the footer (margin-top: auto) lines up across a row of
      cards even when a long team name wraps. */
   display: flex;

@@ -3,14 +3,26 @@ const { test, expect } = require("@playwright/test");
 /*
  * No page may be wider than a phone screen: if anything pokes past the
  * edge, the whole page can be dragged sideways. Found on the home page
- * (the popular teams row) and, at 320px, the signed-in header and
- * follower rows.
+ * (the popular teams row, twice: its edge-to-edge margins, then hidden
+ * screen-reader text inside its cards) and, at 320px, the signed-in
+ * header and follower rows.
  */
 
 const GUEST_PAGES = ["/", "/about", "/login", "/register", "/pokedex", "/meta", "/calc", "/trainers", "/u/demo_leon"];
 const SIGNED_IN_PAGES = ["/dashboard", "/teams", "/teambuilder", "/notifications", "/u/demo_leon/followers"];
 
+// Scroll down the whole page first, like a visitor: some content only
+// appears on the way (animations, and type chips that load from PokéAPI).
+// The home page's overflow came from type chips in the popular teams row.
 async function overflow(page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 400) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+  });
+  await page.waitForTimeout(1200);
+
   return page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -18,7 +30,7 @@ async function overflow(page) {
 
 for (const width of [320, 390]) {
   test(`no page scrolls sideways at ${width}px`, async ({ browser }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000);
 
     const context = await browser.newContext({
       viewport: { width, height: 800 },

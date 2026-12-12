@@ -1230,6 +1230,8 @@
 /* Phones: one row to swipe through, each card snapping into place. */
 @media (max-width: 560px) {
   .landing-popular .landing-popular-list {
+    /* Positioned, so it also clips absolutely positioned content. */
+    position: relative;
     display: flex;
     gap: 0.75rem;
     margin-inline: -1rem;
