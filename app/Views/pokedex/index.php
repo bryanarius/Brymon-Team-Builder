@@ -7,18 +7,20 @@ $pageTitle = $pageTitle ?? 'Pokédex';
 require dirname(__DIR__) . '/layouts/header.php';
 ?>
 
-<main class="pokedex-page" id="main-content">
+<main class="pokedex-page page-glow" id="main-content">
     <div class="container">
 
-        <header class="pokedex-header">
-            <p class="eyebrow">Reference</p>
+        <header class="page-header pokedex-header">
+            <div class="page-header-text">
+                <p class="page-header-eyebrow">Reference</p>
 
-            <h1>Pokédex</h1>
+                <h1>Pokédex</h1>
 
-            <p class="pokedex-intro">
-                Browse every Pokémon by type and generation. Use it to
-                get a feel for what is out there before building a team.
-            </p>
+                <p class="page-header-lead">
+                    Browse every Pokémon by type and generation. Use it to
+                    get a feel for what is out there before building a team.
+                </p>
+            </div>
         </header>
 
         <section class="pokedex-controls" aria-label="Pokédex filters">

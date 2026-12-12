@@ -2,30 +2,11 @@
 
 .meta-page {
   padding: 2.5rem 0 4rem;
-  background:
-    radial-gradient(
-      circle at 20% 25%,
-      rgba(40, 105, 223, 0.1),
-      transparent 32%
-    ),
-    var(--app-background);
 }
 
+/* Heading, label, and intro come from the shared .page-header (base.css). */
 .meta-header {
   margin-bottom: 1.75rem;
-}
-
-.meta-header h1 {
-  margin: 0 0 0.75rem;
-  font-size: clamp(2.4rem, 5vw, 3.4rem);
-  line-height: 1.05;
-}
-
-.meta-intro {
-  max-width: 60ch;
-  margin: 0;
-  color: var(--text-muted);
-  line-height: 1.5;
 }
 
 /* Controls */
@@ -41,9 +22,10 @@
   gap: 1.25rem 1.5rem;
   margin-bottom: 1.25rem;
   padding: 1.5rem;
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
-  background: var(--app-panel);
+  border: 1px solid rgba(91, 143, 243, 0.26);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(20, 40, 78, 0.75), rgba(10, 25, 51, 0.85));
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.2);
 }
 
 .meta-controls .form-group {
@@ -164,9 +146,10 @@
 
 .meta-panel {
   min-width: 0;
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
-  background: var(--app-panel);
+  border: 1px solid rgba(91, 143, 243, 0.26);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(20, 40, 78, 0.75), rgba(10, 25, 51, 0.85));
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.2);
 }
 
 /* Usage ranking */
@@ -201,8 +184,14 @@
   cursor: pointer;
 }
 
+.meta-usage-item {
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
 .meta-usage-item:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .meta-usage-item[aria-pressed="true"] {

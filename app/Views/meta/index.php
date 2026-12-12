@@ -34,19 +34,21 @@ $formatDescriptions = [
 require dirname(__DIR__) . '/layouts/header.php';
 ?>
 
-<main class="meta-page" id="main-content">
+<main class="meta-page page-glow" id="main-content">
     <div class="container">
 
-        <header class="meta-header">
-            <p class="eyebrow">Competitive</p>
+        <header class="page-header meta-header">
+            <div class="page-header-text">
+                <p class="page-header-eyebrow">Competitive</p>
 
-            <h1>Meta</h1>
+                <h1>Meta</h1>
 
-            <p class="meta-intro">
-                The most-used Pokémon on Pokémon Showdown, from Smogon's
-                monthly usage statistics. Pick a Pokémon to see the moves,
-                items, and spreads players run on it.
-            </p>
+                <p class="page-header-lead">
+                    The most-used Pokémon on Pokémon Showdown, from Smogon's
+                    monthly usage statistics. Pick a Pokémon to see the moves,
+                    items, and spreads players run on it.
+                </p>
+            </div>
         </header>
 
         <section class="meta-controls" aria-label="Meta filters">
