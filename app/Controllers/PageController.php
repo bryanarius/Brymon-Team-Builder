@@ -11,6 +11,9 @@ use App\Models\Team;
 
 final class PageController extends Controller
 {
+    // Two rows of four on a laptop.
+    private const POPULAR_TEAM_COUNT = 8;
+
     // Shown in the hero when there are no cached usage stats yet.
     private const SHOWCASE_TEAM = [
         'Garchomp',
@@ -23,11 +26,16 @@ final class PageController extends Controller
 
     public function home(): void
     {
+        // The most-liked public teams, as the dashboard's cards. Signed-in
+        // visitors can like and bookmark them here too.
+        $popularTeams = (new Team())->findPopularPublic(self::POPULAR_TEAM_COUNT);
+
         $this->view('home/index', [
             'pageTitle' => 'Brymon Team Builder',
             'heroMeta' => self::heroMeta(),
+            'popularTeams' => $popularTeams,
             'viteEntries' => ['resources/ts/landing/main.tsx'],
-        ]);
+        ] + self::teamCardViewerState(Auth::activeId(), $popularTeams));
     }
 
     /**

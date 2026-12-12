@@ -121,3 +121,60 @@ test("without JavaScript, the feature text is all visible", async ({ browser }) 
     await context.close();
   }
 });
+
+test("popular teams: guests see the counts, signed-in trainers get buttons", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const popular = page.locator(".landing-popular");
+
+  await popular.scrollIntoViewIfNeeded();
+  await expect(popular.getByRole("heading", { name: "Popular with trainers" })).toBeVisible();
+  await expect(popular.locator(".team-card")).toHaveCount(8);
+  await expect(popular.getByRole("button")).toHaveCount(0);
+  await expect(popular.getByRole("link", { name: /Join to like and bookmark teams/ })).toHaveAttribute(
+    "href",
+    "/register",
+  );
+
+  // Signed in, each card has a heart and a bookmark to press.
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("e2e@example.com");
+  await page.getByLabel("Password").fill("TestPassword123!");
+  await page.getByRole("button", { name: "Sign In" }).click();
+  await expect(page).toHaveURL("/dashboard");
+  await page.goto("/");
+
+  await expect(popular.getByRole("button", { name: /^Like / })).toHaveCount(8);
+  await expect(popular.getByRole("link", { name: /More on your dashboard/ })).toBeVisible();
+});
+
+test("on a phone, popular teams are one row you swipe through", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+
+  try {
+    await page.goto("/");
+
+    const list = page.locator(".landing-popular-list");
+
+    await list.scrollIntoViewIfNeeded();
+
+    // Layout positions (offsetTop), which the cards' entrance animation
+    // doesn't move.
+    const tops = await list.locator(".team-card").evaluateAll((cards) =>
+      cards.map((card) => card.offsetTop),
+    );
+
+    // Side by side, not stacked, and wider than the screen.
+    expect(new Set(tops).size).toBe(1);
+    expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  } finally {
+    await context.close();
+  }
+});

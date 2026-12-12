@@ -263,6 +263,49 @@ require dirname(__DIR__) . '/layouts/header.php';
     </section>
 
     <!-- How It Works -->
+    <?php if (!empty($popularTeams)): ?>
+        <!-- Popular with trainers: real public teams, as the dashboard's cards. -->
+        <section class="landing-popular" aria-labelledby="popular-heading">
+            <div class="container">
+                <div class="landing-popular-header" data-reveal>
+                    <div>
+                        <p class="home-section-eyebrow">Community</p>
+                        <h2 id="popular-heading">Popular with trainers</h2>
+                        <p>The most-liked public teams on Brymon right now.</p>
+                    </div>
+
+                    <?php if (\App\Core\Auth::check()): ?>
+                        <a class="feature-row-link" href="/dashboard">
+                            More on your dashboard <span aria-hidden="true">→</span>
+                        </a>
+                    <?php else: ?>
+                        <a class="feature-row-link" href="/register">
+                            Join to like and bookmark teams <span aria-hidden="true">→</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
+
+                <?php // The cards come in one after another (data-reveal on the list). ?>
+                <ul class="team-card-list landing-popular-list" data-reveal>
+                    <?php $showOwner = true; ?>
+                    <?php foreach ($popularTeams as $team): ?>
+                        <?php require dirname(__DIR__) . '/teams/_card.php'; ?>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        </section>
+
+        <?php if (\App\Core\Auth::check()): ?>
+            <?php // For the like and bookmark buttons (team-card-actions.js). ?>
+            <script>
+                window.BRYMON_CSRF_TOKEN = <?= json_encode(
+                    \App\Core\Csrf::token(),
+                    JSON_THROW_ON_ERROR
+                ) ?>;
+            </script>
+        <?php endif; ?>
+    <?php endif; ?>
+
     <section class="how-it-works">
         <div class="container">
             <div class="section-heading">
