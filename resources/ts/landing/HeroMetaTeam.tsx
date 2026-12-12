@@ -28,6 +28,8 @@ export type HeroPokemon = {
   usage: number | null;
   item: string | null;
   teraType: string | null;
+  /** Most-used moves, for the Meta Usage Stats row. */
+  moves?: { name: string; share: number }[];
 };
 
 export type HeroMeta = {

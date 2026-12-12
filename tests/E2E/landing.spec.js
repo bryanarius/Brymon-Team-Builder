@@ -78,3 +78,46 @@ test("with reduce motion on, the demo shows the finished team at once", async ({
     timeout: 1000,
   });
 });
+
+test("feature rows reveal their text and visuals as you scroll", async ({ page }) => {
+  await page.goto("/");
+
+  const rows = page.locator(".feature-row");
+
+  await expect(rows).toHaveCount(4);
+
+  for (const [index, heading] of [
+    [0, "See every weakness before your opponent does."],
+    [1, "Know the KO before you click."],
+    [2, "Build from what's winning right now."],
+    [3, "Share teams. Find trainers worth following."],
+  ]) {
+    const row = rows.nth(index);
+
+    await row.scrollIntoViewIfNeeded();
+    await expect(row.locator("[data-reveal]")).toHaveClass(/is-revealed/);
+    await expect(row.getByRole("heading", { level: 3 })).toHaveText(heading);
+    await expect(row.locator("figure")).toBeVisible();
+  }
+
+  // The chart's six type rows, filled in by the real type chart.
+  await expect(rows.nth(0).locator("tbody tr")).toHaveCount(6);
+  // The social card's notification slides in.
+  await expect(rows.nth(3).locator(".feature-social-toast")).toBeVisible();
+  await expect(rows.nth(3).locator(".feature-social-toast")).toContainText("liked your team");
+});
+
+test("without JavaScript, the feature text is all visible", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+
+  try {
+    await page.goto("/");
+
+    // data-reveal only hides text once the script runs.
+    await expect(page.getByRole("heading", { name: "Know the KO before you click." })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Open the calculator/ })).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});

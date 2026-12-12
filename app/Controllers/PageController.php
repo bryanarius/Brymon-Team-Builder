@@ -36,7 +36,7 @@ final class PageController extends Controller
      * only, so the home page never waits on a download; a fixed showcase
      * team if nothing is cached.
      *
-     * @return array{live: bool, formatName: string, battles: int, pokemon: list<array{name: string, usage: ?float, item: ?string, teraType: ?string}>}
+     * @return array{live: bool, formatName: string, battles: int, pokemon: list<array{name: string, usage: ?float, item: ?string, teraType: ?string, moves: list<array{name: string, share: float}>}>}
      */
     private static function heroMeta(): array
     {
@@ -58,6 +58,7 @@ final class PageController extends Controller
                         'usage' => null,
                         'item' => null,
                         'teraType' => null,
+                        'moves' => [],
                     ],
                     self::SHOWCASE_TEAM
                 ),
@@ -74,6 +75,14 @@ final class PageController extends Controller
                     'usage' => (float) $entry['usage'],
                     'item' => $entry['items'][0]['name'] ?? null,
                     'teraType' => $entry['teraTypes'][0]['name'] ?? null,
+                    // For the Meta Usage Stats row further down the page.
+                    'moves' => array_map(
+                        static fn (array $move): array => [
+                            'name' => (string) $move['name'],
+                            'share' => (float) $move['share'],
+                        ],
+                        array_slice($entry['moves'] ?? [], 0, 4)
+                    ),
                 ],
                 array_slice($stats['pokemon'], 0, 6)
             ),

@@ -102,7 +102,66 @@ require dirname(__DIR__) . '/layouts/header.php';
                 Brymon features
             </h2>
 
-            <div class="home-feature-grid">
+            <?php
+            /*
+             * Spotlight rows: text here, so it shows at once (and without
+             * JavaScript); each visual is a small React island
+             * (resources/ts/landing/FeatureVisuals.tsx) that plays when
+             * scrolled into view. data-reveal fades the text in as well.
+             */
+            $featureRows = [
+                [
+                    'visual' => 'analysis',
+                    'eyebrow' => 'Team analysis',
+                    'title' => 'See every weakness before your opponent does.',
+                    'text' => 'An 18-type defensive chart, shared weaknesses with what would cover them, move coverage, and role balance, for every team you build.',
+                    'link' => ['href' => '/teambuilder', 'label' => 'Analyze a team'],
+                ],
+                [
+                    'visual' => 'calc',
+                    'eyebrow' => 'Damage calculator',
+                    'title' => 'Know the KO before you click.',
+                    'text' => 'Damage ranges and KO chances from the same engine as Pokémon Showdown, with weather, terrain, screens, boosts, and Tera. Load any Pokémon straight from your saved teams.',
+                    'link' => ['href' => '/calc', 'label' => 'Open the calculator'],
+                ],
+                [
+                    'visual' => 'meta',
+                    'eyebrow' => 'Meta usage stats',
+                    'title' => "Build from what's winning right now.",
+                    'text' => 'The most-used Pokémon in every Smogon format, refreshed monthly, with the moves, items, and spreads players actually run.',
+                    'link' => ['href' => '/meta', 'label' => 'See the meta'],
+                ],
+                [
+                    'visual' => 'social',
+                    'eyebrow' => 'Share and discover',
+                    'title' => 'Share teams. Find trainers worth following.',
+                    'text' => "Make a team public with one link. Like and bookmark other trainers' teams, follow them, and get notified when someone likes yours.",
+                    'link' => ['href' => '/trainers', 'label' => 'Find trainers'],
+                ],
+            ];
+            ?>
+
+            <div class="feature-rows">
+                <?php foreach ($featureRows as $index => $row): ?>
+                    <article class="feature-row<?= $index % 2 === 1 ? ' feature-row--reverse' : '' ?>">
+                        <div class="feature-row-copy" data-reveal>
+                            <p class="home-section-eyebrow"><?= htmlspecialchars($row['eyebrow'], ENT_QUOTES, 'UTF-8') ?></p>
+                            <h3><?= htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                            <p><?= htmlspecialchars($row['text'], ENT_QUOTES, 'UTF-8') ?></p>
+                            <a class="feature-row-link" href="<?= $row['link']['href'] ?>">
+                                <?= htmlspecialchars($row['link']['label'], ENT_QUOTES, 'UTF-8') ?>
+                                <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+
+                        <div class="feature-row-visual" data-landing-visual="<?= $row['visual'] ?>"></div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+
+            <p class="home-section-eyebrow home-feature-grid-heading" data-reveal>And the rest of the toolkit</p>
+
+            <div class="home-feature-grid home-feature-grid--four" data-reveal>
                 <article class="home-feature-card">
                     <span
                         class="home-feature-icon"
@@ -128,31 +187,6 @@ require dirname(__DIR__) . '/layouts/header.php';
                         </p>
                     </div>
                 </article>
-
-                <article class="home-feature-card">
-                    <span
-                        class="home-feature-icon"
-                        aria-hidden="true"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <path d="M4 19V9" />
-                            <path d="M10 19V5" />
-                            <path d="M16 19v-7" />
-                            <path d="M22 19V2" />
-                        </svg>
-                    </span>
-
-                    <div>
-                        <h3>Team Analysis</h3>
-
-                        <p>
-                            A defensive coverage chart across all 18
-                            types, shared weaknesses with resistance
-                            suggestions, type coverage, and role balance.
-                        </p>
-                    </div>
-                </article>
-
                 <article class="home-feature-card">
                     <span
                         class="home-feature-icon"
@@ -178,55 +212,6 @@ require dirname(__DIR__) . '/layouts/header.php';
                         </p>
                     </div>
                 </article>
-
-                <article class="home-feature-card">
-                    <span
-                        class="home-feature-icon"
-                        aria-hidden="true"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <path d="M8 3 4 7l4 4" />
-                            <path d="M4 7h16" />
-                            <path d="m16 21 4-4-4-4" />
-                            <path d="M20 17H4" />
-                        </svg>
-                    </span>
-
-                    <div>
-                        <h3>Showdown Import &amp; Export</h3>
-
-                        <p>
-                            Move teams in and out of Pokémon Showdown with
-                            a single paste, straight from the builder.
-                        </p>
-                    </div>
-                </article>
-
-                <article class="home-feature-card">
-                    <span
-                        class="home-feature-icon"
-                        aria-hidden="true"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <circle cx="18" cy="5" r="3" />
-                            <circle cx="6" cy="12" r="3" />
-                            <circle cx="18" cy="19" r="3" />
-                            <path d="m8.6 13.5 6.8 4" />
-                            <path d="m15.4 6.5-6.8 4" />
-                        </svg>
-                    </span>
-
-                    <div>
-                        <h3>Share &amp; Discover</h3>
-
-                        <p>
-                            Make teams public with a shareable link, like
-                            what others build, and browse popular and recent
-                            teams from your dashboard.
-                        </p>
-                    </div>
-                </article>
-
                 <article class="home-feature-card">
                     <span
                         class="home-feature-icon"
@@ -251,7 +236,6 @@ require dirname(__DIR__) . '/layouts/header.php';
                         </p>
                     </div>
                 </article>
-
                 <article class="home-feature-card">
                     <span
                         class="home-feature-icon"
@@ -271,56 +255,6 @@ require dirname(__DIR__) . '/layouts/header.php';
                             Build with Alolan, Galarian, Hisuian, and
                             Paldean forms, plus every Mega Evolution with its
                             Mega Stone equipped automatically.
-                        </p>
-                    </div>
-                </article>
-
-                <article class="home-feature-card">
-                    <span
-                        class="home-feature-icon"
-                        aria-hidden="true"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <path d="m3 17 6-6 4 4 8-8" />
-                            <path d="M14 7h7v7" />
-                        </svg>
-                    </span>
-
-                    <div>
-                        <h3>Meta Usage Stats</h3>
-
-                        <p>
-                            See the most-used Pokémon in each Smogon format
-                            and the moves, items, and EV spreads players
-                            run on them.
-                        </p>
-                    </div>
-                </article>
-
-                <article class="home-feature-card">
-                    <span
-                        class="home-feature-icon"
-                        aria-hidden="true"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <rect x="5" y="2" width="14" height="20" rx="2" />
-                            <path d="M8 6h8" />
-                            <path d="M8 11h2" />
-                            <path d="M14 11h2" />
-                            <path d="M8 15h2" />
-                            <path d="M14 15h2" />
-                            <path d="M8 19h2" />
-                            <path d="M14 19h2" />
-                        </svg>
-                    </span>
-
-                    <div>
-                        <h3>Damage Calculator</h3>
-
-                        <p>
-                            Check damage ranges and KO chances with the
-                            same engine as Pokémon Showdown, using
-                            Pokémon straight from your saved teams.
                         </p>
                     </div>
                 </article>

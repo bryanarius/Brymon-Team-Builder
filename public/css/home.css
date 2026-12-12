@@ -1037,3 +1037,437 @@
     font-size: 0.75rem;
   }
 }
+
+/* Feature rows: text (PHP) beside a live visual (FeatureVisuals.tsx). */
+.feature-rows {
+  display: grid;
+  gap: 5.5rem;
+  padding: 4.5rem 0 4rem;
+}
+
+.feature-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 3.5rem;
+}
+
+.feature-row--reverse .feature-row-copy {
+  order: 2;
+}
+
+.feature-row-copy h3 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.feature-row-copy > p:not(.home-section-eyebrow) {
+  margin: 0 0 1.25rem;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.feature-row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.feature-row-link span {
+  transition: transform 150ms ease;
+}
+
+.feature-row-link:hover span {
+  transform: translateX(4px);
+}
+
+.feature-row-visual {
+  min-height: 300px;
+}
+
+.home-feature-grid-heading {
+  margin-bottom: 1rem;
+}
+
+.home-feature-grid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Scroll reveal for PHP text; only once JavaScript is running. */
+.landing-reveal [data-reveal] {
+  transition:
+    opacity 600ms ease,
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.landing-reveal [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-reveal [data-reveal]:not(.is-revealed) {
+    transform: none;
+  }
+}
+
+/* Shared panel for the visuals. */
+.feature-visual {
+  margin: 0;
+}
+
+.feature-visual-panel {
+  padding: 1.25rem;
+  border: 1px solid rgba(91, 143, 243, 0.28);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(20, 40, 78, 0.8), rgba(10, 25, 51, 0.85));
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+}
+
+.feature-visual-title {
+  margin: 0 0 0.75rem;
+  color: var(--app-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Team analysis: mini defensive chart. */
+.feature-chart {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+
+.feature-chart th:first-child {
+  width: 82px;
+  text-align: left;
+}
+
+.feature-chart thead img {
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.feature-chart td {
+  height: 32px;
+  border-radius: 8px;
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.feature-chart .is-neutral {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.feature-chart .is-weak {
+  background: rgba(239, 68, 68, 0.55);
+}
+
+.feature-chart .is-resist {
+  background: rgba(52, 211, 153, 0.35);
+}
+
+.feature-chart .is-immune {
+  background: rgba(15, 23, 42, 0.95);
+  color: var(--app-muted);
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.35);
+}
+
+/* Damage calculator. */
+.feature-calc-matchup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  color: #dce7f6;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.feature-calc-matchup img {
+  object-fit: contain;
+}
+
+.feature-calc-results {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature-calc-results li {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(91, 143, 243, 0.18);
+  border-radius: 12px;
+  background: rgba(5, 14, 31, 0.5);
+}
+
+.feature-calc-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.feature-calc-move {
+  font-weight: 700;
+}
+
+.feature-calc-range {
+  color: #dce7f6;
+  font-variant-numeric: tabular-nums;
+}
+
+.feature-calc-bar {
+  display: block;
+  height: 6px;
+  margin: 0.45rem 0 0.35rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.feature-calc-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #60a5fa, #93c5fd);
+  transform-origin: left;
+}
+
+.feature-calc-results .is-ko .feature-calc-bar-fill {
+  background: linear-gradient(90deg, #f87171, #fb923c);
+}
+
+.feature-calc-verdict {
+  color: var(--app-muted);
+  font-size: 0.75rem;
+}
+
+.feature-calc-results .is-ko .feature-calc-verdict {
+  color: #fca5a5;
+  font-weight: 700;
+}
+
+/* Meta stats. */
+.feature-meta-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.feature-meta-header img {
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+}
+
+.feature-meta-header p {
+  margin: 0;
+}
+
+.feature-meta-rank {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.feature-meta-name {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.feature-meta-usage {
+  color: var(--app-muted);
+  font-size: 0.9rem;
+}
+
+.feature-meta-moves {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature-meta-moves li {
+  display: grid;
+  grid-template-columns: 9rem 1fr 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.feature-meta-move {
+  font-weight: 600;
+}
+
+.feature-meta-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.feature-meta-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #ffda69);
+  transform-origin: left;
+}
+
+.feature-meta-share {
+  color: #dce7f6;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.feature-meta-empty p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* Social: a card that gets liked, then a notification. */
+.feature-social {
+  position: relative;
+  padding-bottom: 3.5rem;
+}
+
+.feature-social-card {
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.feature-social-sprites {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.feature-social-sprites img {
+  object-fit: contain;
+}
+
+.feature-social-name {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.feature-social-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--app-muted);
+  font-size: 0.85rem;
+}
+
+.feature-social-actions {
+  display: flex;
+  gap: 0.9rem;
+}
+
+.feature-social-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.feature-social-count.is-like i {
+  color: #ff4d6d;
+}
+
+.feature-social-count.is-bookmark i {
+  color: var(--accent);
+}
+
+/* The old and new count share one spot, so the number swaps in place. */
+.feature-social-number {
+  display: inline-grid;
+}
+
+.feature-social-number > * {
+  grid-area: 1 / 1;
+}
+
+.feature-social-toast {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  max-width: 380px;
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 77, 109, 0.4);
+  border-radius: 14px;
+  background: #0d1e3d;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+  color: #dce7f6;
+  font-size: 0.88rem;
+}
+
+.feature-social-toast i {
+  color: #ff4d6d;
+}
+
+@media (max-width: 1050px) {
+  .home-feature-grid--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .feature-rows {
+    gap: 3.5rem;
+    padding-top: 3rem;
+  }
+  .feature-row {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+  .feature-row--reverse .feature-row-copy {
+    order: 0;
+  }
+  .feature-row-visual {
+    min-height: 0;
+  }
+  .feature-meta-moves li {
+    grid-template-columns: 7.5rem 1fr 2.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-feature-grid--four {
+    grid-template-columns: 1fr;
+  }
+  .feature-chart th:first-child {
+    width: 64px;
+  }
+  .feature-chart .pokemon-type-badge {
+    padding-inline: 0.35rem;
+    font-size: 0.62rem;
+  }
+}
