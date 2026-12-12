@@ -37,23 +37,32 @@ export function ResultsPanel({ matchup, onSwap }: ResultsPanelProps) {
           <p className="calc-message">{matchup.message}</p>
         ) : (
           <>
+            {/* Each Pokémon with its name under it, "attacking" between
+                them. Still reads "X attacking Y" as text. */}
             <div className="calc-matchup-banner">
-              <PokemonSprite
-                name={matchup.attackerName}
-                size={84}
-                className="calc-matchup-sprite calc-matchup-sprite--attacker"
-              />
-
               <p className="calc-matchup">
-                {getCalcDisplayName(matchup.attackerName)} attacking{" "}
-                {getCalcDisplayName(matchup.defenderName)}
+                <span className="calc-matchup-side">
+                  <PokemonSprite
+                    name={matchup.attackerName}
+                    size={84}
+                    className="calc-matchup-sprite calc-matchup-sprite--attacker"
+                  />
+                  <span className="calc-matchup-name">
+                    {getCalcDisplayName(matchup.attackerName)}
+                  </span>
+                </span>{" "}
+                <span className="calc-matchup-verb">attacking</span>{" "}
+                <span className="calc-matchup-side">
+                  <PokemonSprite
+                    name={matchup.defenderName}
+                    size={84}
+                    className="calc-matchup-sprite"
+                  />
+                  <span className="calc-matchup-name">
+                    {getCalcDisplayName(matchup.defenderName)}
+                  </span>
+                </span>
               </p>
-
-              <PokemonSprite
-                name={matchup.defenderName}
-                size={84}
-                className="calc-matchup-sprite"
-              />
             </div>
 
             <ol className="calc-result-list">
