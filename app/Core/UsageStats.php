@@ -77,6 +77,22 @@ final class UsageStats
     }
 
     /**
+     * The stats with only the $count most-used Pokémon (the list is already
+     * most-used first). For callers that show a few, like the home page,
+     * which shouldn't download all 100.
+     *
+     * @param array<string, mixed> $stats
+     *
+     * @return array<string, mixed>
+     */
+    public static function top(array $stats, int $count): array
+    {
+        $stats['pokemon'] = array_slice($stats['pokemon'] ?? [], 0, max(0, $count));
+
+        return $stats;
+    }
+
+    /**
      * The cached stats for $format, however old, or null if there are none.
      * Never downloads: for pages like the home page that must not wait on
      * a multi-megabyte fetch. The meta page keeps the cache fresh.

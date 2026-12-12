@@ -35,6 +35,15 @@ final class UsageStatsController extends Controller
             return;
         }
 
+        // ?top=6: just the most-used few, e.g. for the home page's hero.
+        $top = filter_var($_GET['top'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 100],
+        ]);
+
+        if ($top !== false && $top !== null) {
+            $stats = UsageStats::top($stats, $top);
+        }
+
         // The stats change monthly; let browsers reuse a response for an hour.
         header('Cache-Control: public, max-age=3600');
 

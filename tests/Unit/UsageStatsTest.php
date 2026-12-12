@@ -137,6 +137,18 @@ final class UsageStatsTest extends TestCase
             ->forFormat('gen9ou');
     }
 
+    public function testTopKeepsOnlyTheMostUsedFew(): void
+    {
+        $stats = $this->usageStats()->forFormat('gen9ou');
+        $top = UsageStats::top($stats, 2);
+
+        $this->assertSame(['Great Tusk', 'Gholdengo'], array_column($top['pokemon'], 'name'));
+        // Everything else about the stats is unchanged.
+        $this->assertSame($stats['formatName'], $top['formatName']);
+        $this->assertSame($stats['battles'], $top['battles']);
+        $this->assertSame($stats['pokemon'][0], $top['pokemon'][0]);
+    }
+
     public function testOnlyKnownFormatsAreSupported(): void
     {
         $this->assertTrue(UsageStats::isSupported('gen9ou'));

@@ -211,3 +211,40 @@ test("the page ends with a call to action, not the old status sections", async (
   await expect(cta.getByRole("link", { name: "Build a team" })).toHaveAttribute("href", "/teambuilder");
   await expect(cta.getByRole("link", { name: "Go to your dashboard" })).toBeVisible();
 });
+
+test("with no cached stats on the server, the page fetches the live meta itself", async ({
+  page,
+}) => {
+  // Load the home page as a freshly restarted server serves it: the
+  // showcase team, marked not live (this happened on Render after every
+  // restart). The embedded data is changed as the page is read, before the
+  // island starts; rewriting the response instead makes Chrome block the
+  // page's dev-server scripts as a cross-network request.
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      const data = document.getElementById("landing-hero-data");
+
+      if (data && data.textContent) {
+        const meta = JSON.parse(data.textContent);
+        meta.live = false;
+        meta.pokemon = ["Garchomp", "Dragapult", "Gholdengo", "Great Tusk", "Kingambit", "Corviknight"].map(
+          (name) => ({ name, usage: null, item: null, teraType: null, moves: [] }),
+        );
+        data.textContent = JSON.stringify(meta);
+        observer.disconnect();
+      }
+    }).observe(document, { childList: true, subtree: true, characterData: true });
+  });
+
+  const liveRequest = page.waitForRequest((request) => request.url().endsWith("/api/usage/gen9ou?top=6"));
+
+  await page.goto("/");
+  await liveRequest;
+
+  // The showcase team is replaced by this month's, with usage numbers.
+  const hero = page.locator(".landing-hero");
+
+  await expect(hero.locator("figcaption")).toHaveText(/Top 6 in .+ this month/);
+  await expect(hero.locator(".landing-meta-rank").first()).toHaveText("#1");
+  await expect(hero.locator(".landing-meta-percent").first()).toContainText("%");
+});
