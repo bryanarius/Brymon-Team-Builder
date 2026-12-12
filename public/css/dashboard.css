@@ -3,7 +3,6 @@
 .dashboard {
   min-height: calc(100vh - 90px);
   padding: 2.5rem 1.5rem 4rem;
-  background: var(--app-background);
   color: #f8fafc;
 }
 
@@ -12,36 +11,21 @@
   margin: 0 auto;
 }
 
-.dashboard-header {
-  margin-bottom: 2.5rem;
-}
-
-.dashboard-header h1 {
-  margin: 0 0 0.5rem;
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
-  line-height: 1.1;
-}
-
-.dashboard-header p {
-  margin: 0;
-  color: var(--text-muted);
-}
-
 .dashboard-section {
   margin-bottom: 2.5rem;
 }
 
 .dashboard-section h2 {
   margin: 0 0 1rem;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
 }
 
 .dashboard-empty {
   margin: 0;
   padding: 1.75rem 1.25rem;
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
-  background: var(--app-panel);
+  border: 1px dashed rgba(91, 143, 243, 0.35);
+  border-radius: 16px;
+  background: rgba(10, 25, 51, 0.4);
   color: var(--app-muted);
   text-align: center;
 }
@@ -63,9 +47,22 @@
   display: flex;
   flex-direction: column;
   padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
-  background: var(--app-panel);
+  border: 1px solid rgba(91, 143, 243, 0.26);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(20, 40, 78, 0.75), rgba(10, 25, 51, 0.85));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  /* Hover highlights without moving: on the landing page these cards
+     already move as they come in, with staggered delays. */
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.team-card:hover {
+  border-color: rgba(244, 197, 66, 0.45);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.22),
+    0 0 0 1px rgba(244, 197, 66, 0.15);
 }
 
 .team-card-link {
