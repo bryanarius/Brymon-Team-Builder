@@ -11,9 +11,17 @@ Built from scratch with a **custom PHP MVC framework** (no Laravel), **PostgreSQ
 <details>
 <summary><strong>More screenshots</strong></summary>
 
-### Home
+### Landing Page
 
-![Brymon Home](docs/screenshots/home.png)
+A React island with Motion animations: this month's top 6 OU Pokémon from live usage stats, a Showdown import that plays as you scroll to it, feature rows with real pieces of the app, and the most-liked community teams.
+
+![Brymon landing page hero with this month's top 6 OU Pokémon](docs/screenshots/home.png)
+
+![Brymon landing page Showdown import demo](docs/screenshots/landing-showdown.png)
+
+![Brymon landing page feature rows: defensive chart and damage calculator](docs/screenshots/landing-features.png)
+
+![Brymon landing page community teams and closing call to action](docs/screenshots/landing-community.png)
 
 ### Team Builder
 
@@ -81,7 +89,7 @@ A failed Showdown import names the problem and can be reported in one click, wit
 
 ### On a Phone
 
-![Brymon on a phone: shared team, profile, trainer search, and notifications](docs/screenshots/mobile.png)
+![Brymon on a phone: landing page, profile, trainer search, and notifications](docs/screenshots/mobile.png)
 
 </details>
 
@@ -91,7 +99,7 @@ A failed Showdown import names the problem and can be reported in one click, wit
 
 - **Custom PHP MVC, no framework.** Routing, controllers, sessions, authentication, validation, and CSRF protection are written by hand, to learn what frameworks normally hide.
 - **PostgreSQL** accessed through PDO prepared statements, with transactions for multi-step writes, access to each user's data enforced in the query itself, and hand-written migrations.
-- **React + TypeScript islands.** The damage calculator and team analysis were moved to React one page at a time, without a rewrite. They use `useReducer` with typed actions, split React Context, and custom hooks, built with Vite.
+- **React + TypeScript islands.** The damage calculator and team analysis were moved to React one page at a time, without a rewrite. They use `useReducer` with typed actions, split React Context, and custom hooks, built with Vite. The landing page is an island too, animated with Motion (scroll-triggered, and still when "reduce motion" is on).
 - **Security:** email verification, password reset with hashed expiring tokens, idle and absolute session timeouts, CSRF on every state-changing request, and rate limiting with spam checks on public forms.
 - **Tested at four levels:** PHPUnit (unit and PostgreSQL integration), Vitest with React Testing Library, Node's test runner, and Playwright end-to-end. Bugs reported by players become regression tests.
 - **Real integrations:** PokéAPI (REST and GraphQL), Smogon usage stats cached on the server, `@smogon/calc` (the engine behind Showdown's calculator), and Showdown team import/export.
@@ -177,7 +185,7 @@ The visual design system: layout, typography, spacing, and component styles.
 - **Meta Usage Stats:** the 100 most-used Pokémon per format, with their common moves, items, spreads, and teammates.
 - **Pokédex:** search and filter every Pokémon by type, generation, region, and role.
 - **Showdown Import/Export:** handles nicknames, gender markers, alternate forms, cosmetic forms, and Hidden Power types. Moves a Pokémon can't learn are left out and named. A failed import says which Pokémon it couldn't find and can be reported in one click.
-- **Social:** public and private teams, shareable team pages, likes, follows, follower lists, trainer profiles, and a personalized feed.
+- **Social:** public and private teams, shareable team pages, likes and bookmarks right from team cards, follows, follower lists, trainer profiles, and a personalized feed.
 - **Find Trainers:** search by username or display name with results as you type, plus recent searches like Instagram.
 - **Notifications:** new followers and likes on your teams, with an unread badge on the heart in the header.
 - **Feedback:** bug reports and feature suggestions from the footer of every page, open to guests.
@@ -294,6 +302,7 @@ public/
 resources/ts/
   calc/            # damage calculator island (reducer, context, panels)
   analysis/        # team analysis island (calculations, hook, panel)
+  landing/         # landing page island (hero, Showdown demo, feature visuals)
   components/      # shared React components
 routes/web.php
 tests/
@@ -310,7 +319,7 @@ tests/
 | ---------- | -------------------------------------------------------------------- |
 | Backend    | PHP 8, custom MVC, PDO                                               |
 | Database   | PostgreSQL                                                           |
-| Frontend   | HTML, CSS, vanilla JavaScript, React, TypeScript, Vite               |
+| Frontend   | HTML, CSS, vanilla JavaScript, React, TypeScript, Motion, Vite       |
 | APIs       | PokéAPI (REST + GraphQL), Smogon usage stats, `@smogon/calc`, Resend |
 | Testing    | PHPUnit, Vitest, React Testing Library, Node test runner, Playwright |
 | Deployment | Docker, Render                                                       |
@@ -397,6 +406,8 @@ They cover:
   - [x] Follower and following lists on profiles
   - [x] Notifications for new followers and likes
   - [x] Trainer search with recent searches
+  - [x] Bookmarks, and likes from team cards with type summaries
+  - [x] Landing page rebuilt as a React island with Motion animations
   - [ ] Admin page for feedback
   - [ ] Automated accessibility checks (axe)
   - [ ] CI/CD running every test suite on each push
