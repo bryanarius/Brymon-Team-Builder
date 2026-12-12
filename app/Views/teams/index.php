@@ -23,14 +23,16 @@ $formatDate = static function (?string $date): string {
 };
 ?>
 
-<main class="saved-teams-page" id="main-content">
+<main class="saved-teams-page page-glow" id="main-content">
     <div class="saved-teams-container">
 
-        <div class="saved-teams-header">
-            <div class="saved-teams-heading">
+        <div class="page-header saved-teams-header">
+            <div class="page-header-text saved-teams-heading">
+                <p class="page-header-eyebrow">Your teams</p>
+
                 <h1>Saved Teams</h1>
 
-                <p>
+                <p class="page-header-lead">
                     View, manage, and load your saved Pokémon teams.
                 </p>
 

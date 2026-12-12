@@ -21,7 +21,7 @@ $initialTeamData = $team !== null
 require dirname(__DIR__) . '/layouts/header.php';
 ?>
 
-<main class="team-builder-page" id="main-content">
+<main class="team-builder-page page-glow" id="main-content">
 
     <div class="container">
 
@@ -37,6 +37,47 @@ require dirname(__DIR__) . '/layouts/header.php';
                 id="team-builder-form"
                 class="team-builder-form"
             >
+
+            <?php // Spans the page above the three columns; inside the form, since Save Team submits it. ?>
+            <header class="page-header team-builder-topbar">
+                <div class="page-header-text">
+                    <p class="page-header-eyebrow">Team builder</p>
+
+                    <h1><?= $isEditing ? 'Edit team' : 'Build a team' ?></h1>
+
+                    <p class="page-header-lead">
+                        Search for Pokémon, set each one up, and check the
+                        team's weaknesses as you build.
+                    </p>
+                </div>
+
+                <div class="page-header-actions team-builder-actions">
+                    <button
+                        class="button button-primary team-builder-action"
+                        id="save-team-button"
+                        type="submit"
+                        disabled
+                    >
+                        Save Team
+                    </button>
+
+                    <button
+                        type="button"
+                        class="button button-secondary team-builder-action"
+                        id="export-showdown-button"
+                    >
+                        Export Showdown
+                    </button>
+
+                    <button
+                        type="button"
+                        class="button button-secondary team-builder-action"
+                        id="import-showdown-button"
+                    >
+                        Import Showdown
+                    </button>
+                </div>
+            </header>
 
             <div class="team-builder-layout">
 
@@ -164,43 +205,6 @@ require dirname(__DIR__) . '/layouts/header.php';
 
                 <div class="builder-workspace">
 
-                    <header class="team-builder-topbar">
-
-                        <div>
-                            <h1>My Team</h1>
-
-                            <p>
-                                Build and configure your Pokémon team.
-                            </p>
-                        </div>
-
-                        <div class="team-builder-actions">
-                        <button
-                            class="button button-primary team-builder-action"
-                            id="save-team-button"
-                            type="submit"
-                            disabled
-                        >
-                            Save Team
-                        </button>
-
-                        <button
-                            type="button"
-                            class="button button-secondary team-builder-action"
-                            id="export-showdown-button"
-                        >
-                            Export Showdown
-                        </button>
-
-                        <button
-                            type="button"
-                            class="button button-secondary team-builder-action"
-                            id="import-showdown-button"
-                        >
-                            Import Showdown
-                        </button>
-                        </div>
-                    </header>
 
                     <!-- Team name is required by TeamController::save() -->
 

@@ -2,7 +2,6 @@
 .team-builder-page {
   min-height: calc(100vh - 80px);
   padding: 2.5rem 0 4rem;
-  background: var(--app-background);
   color: #f8fafc;
 }
 .team-builder-page .container {
@@ -43,10 +42,10 @@
 }
 .builder-panel {
   width: 100%;
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
-  background: var(--app-panel);
-  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(91, 143, 243, 0.26);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(20, 40, 78, 0.75), rgba(10, 25, 51, 0.85));
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.2);
 }
 
 /* Shared Form Controls */
@@ -588,18 +587,13 @@
   line-height: 1.5;
 }
 
-/* Center Workspace Header */
+/* Page header (the shared .page-header), above the three columns. */
 .team-builder-topbar {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1.5rem;
+  margin-bottom: 1.75rem;
 }
 
 .team-builder-actions {
-  display: flex;
   align-items: center;
-  gap: 0.75rem;
   flex-shrink: 0;
 }
 
@@ -655,15 +649,6 @@
   transform: none;
 }
 
-.team-builder-topbar h1 {
-  margin: 0;
-  font-size: clamp(2rem, 4vw, 2.6rem);
-  line-height: 1.1;
-}
-.team-builder-topbar p {
-  margin: 0.4rem 0 0;
-  color: #9fb0c7;
-}
 .team-name-field {
   max-width: 420px;
 }
@@ -1376,28 +1361,18 @@
   background: #1a345d;
   border-color: #4f86c9;
 }
-@media (max-width: 1400px) {
-  .team-builder-topbar {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
+/* Three columns need about 1,250px (300 + 600 + 250 plus gaps and page
+   margins); below that the summary moves under the other two instead of
+   running off the edge of the screen. */
+@media (max-width: 1280px) {
+  .team-builder-layout {
+    grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
   }
-
-  .team-builder-topbar > div:first-child {
-    min-width: 0;
+  .team-summary-sidebar {
+    grid-column: 1 / -1;
   }
-
-  .team-builder-actions {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  .team-builder-action {
-    width: 100%;
-    min-width: 0;
-    white-space: nowrap;
+  .team-summary-panel {
+    min-height: auto;
   }
 }
 @media (max-width: 1050px) {
