@@ -460,3 +460,24 @@
     gap: 0.25rem;
   }
 }
+
+/* The smallest phones (about 320px wide): logo, search, heart, and menu
+   button didn't fit, and the page could be dragged sideways. */
+@media (max-width: 380px) {
+  .logo-symbol {
+    width: 34px;
+    height: 34px;
+  }
+  .logo-wordmark {
+    height: 28px;
+  }
+  .navigation-mobile-end {
+    gap: 0;
+  }
+  .navigation-mobile-end .notification-heart,
+  .navigation-mobile-end .header-icon-link,
+  .mobile-nav-toggle {
+    width: 40px;
+    height: 40px;
+  }
+}

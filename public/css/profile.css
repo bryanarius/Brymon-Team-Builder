@@ -367,3 +367,23 @@
   opacity: 0.5;
   cursor: wait;
 }
+
+/* The smallest phones: avatar, names, and "Follow back" didn't fit in a
+   row. Tighter spacing and a smaller button; names still shorten with "…". */
+@media (max-width: 380px) {
+  .follow-row {
+    gap: 0.5rem;
+    padding: 0.6rem 0.7rem;
+  }
+  .follow-row-link {
+    gap: 0.6rem;
+  }
+  .follow-row .avatar--list {
+    width: 36px;
+    height: 36px;
+  }
+  .profile-follow-button--small {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+  }
+}

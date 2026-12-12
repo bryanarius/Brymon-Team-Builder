@@ -1159,6 +1159,10 @@
 .landing-popular {
   padding: 4.5rem 0 5rem;
   background: linear-gradient(180deg, #071329, #08152c);
+  /* On phones the card row runs edge to edge (negative margins below), which
+     poked a few pixels past narrow screens and let the whole page be dragged
+     sideways. Clip it here; clip (not hidden) keeps vertical scroll normal. */
+  overflow-x: clip;
 }
 
 .landing-popular-header {
