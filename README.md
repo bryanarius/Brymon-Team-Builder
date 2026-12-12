@@ -4,9 +4,9 @@ A full-stack Pokémon team builder: build, analyze, save, and share competitive 
 
 Built from scratch with a **custom PHP MVC framework** (no Laravel), **PostgreSQL**, **vanilla JavaScript**, and **React + TypeScript** islands.
 
-**Live:** [brymonteambuilder.com](https://brymonteambuilder.com) · **Demo:** [1-minute video](docs/demo/brymon-demo.mp4)
+**Live:** [brymonteambuilder.com](https://brymonteambuilder.com) · **Demo:** [1-minute video](https://github.com/user-attachments/assets/6bce48f9-8589-4ed3-afce-d1942e8dfa35)
 
-[![Brymon demo video: building a team from a Showdown paste, team analysis, the damage calculator, meta stats, the Pokédex, and trainer search](docs/demo/brymon-demo-poster.png)](docs/demo/brymon-demo.mp4)
+[![Brymon demo video: building a team from a Showdown paste, team analysis, the damage calculator, meta stats, the Pokédex, and trainer search](docs/demo/brymon-demo-poster.png)](https://github.com/user-attachments/assets/6bce48f9-8589-4ed3-afce-d1942e8dfa35)
 
 <details>
 <summary><strong>More screenshots</strong></summary>
