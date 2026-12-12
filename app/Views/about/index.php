@@ -5,584 +5,322 @@ declare(strict_types=1);
 $pageTitle = $pageTitle ?? 'About Brymon';
 
 require dirname(__DIR__) . '/layouts/header.php';
+
+/*
+ * Your story, in your own words: one string per paragraph. The section
+ * only shows once there's something here, so nothing half-written goes
+ * live.
+ */
+$storyParagraphs = [];
+
+$featureGroups = [
+    [
+        'icon' => 'fa-hammer',
+        'title' => 'Build',
+        'items' => [
+            'Every Pokémon, with full sets: ability, item, nature, moves, EVs, IVs, and Tera type',
+            'Regional forms and Mega Evolutions, with the Mega Stone equipped for you',
+            'Popular Sets from this month\'s usage stats, one click each',
+            'Showdown import and export; moves a Pokémon can\'t learn are named, not saved',
+        ],
+        'link' => ['href' => '/teambuilder', 'label' => 'Open the team builder'],
+    ],
+    [
+        'icon' => 'fa-chart-simple',
+        'title' => 'Analyze',
+        'items' => [
+            'A defensive chart across all 18 types, abilities included',
+            'Shared weaknesses, with types that would cover them',
+            'Move coverage and role balance',
+            'A damage calculator with the same engine as Pokémon Showdown',
+            'The meta: the most-used Pokémon in each format, and what they run',
+        ],
+        'link' => ['href' => '/meta', 'label' => 'See the meta'],
+    ],
+    [
+        'icon' => 'fa-users',
+        'title' => 'Share',
+        'items' => [
+            'Public teams with a link anyone can open',
+            'Likes and bookmarks, right from a team\'s card',
+            'Follow trainers, and see their new teams in your feed',
+            'Notifications when someone follows you or likes your team',
+            'Trainer search, with your recent searches',
+        ],
+        'link' => ['href' => '/trainers', 'label' => 'Find trainers'],
+    ],
+];
+
+$credits = [
+    [
+        'name' => 'PokéAPI',
+        'href' => 'https://pokeapi.co/',
+        'text' => 'Species, types, abilities, moves, items, stats, and sprites.',
+    ],
+    [
+        'name' => 'Smogon',
+        'href' => 'https://www.smogon.com/stats/',
+        'text' => 'Monthly usage stats from Pokémon Showdown battles, via pkmn.github.io.',
+    ],
+    [
+        'name' => '@smogon/calc',
+        'href' => 'https://github.com/smogon/damage-calc',
+        'text' => 'The damage engine behind Pokémon Showdown\'s calculator.',
+    ],
+    [
+        'name' => 'Pokémon Showdown',
+        'href' => 'https://pokemonshowdown.com/',
+        'text' => 'The team format for import and export, and the sprites on the home page.',
+    ],
+];
+
+$techGroups = [
+    'Backend' => ['PHP 8, with a hand-written MVC (no framework)', 'PostgreSQL through PDO', 'Sessions, CSRF protection, and validation written from scratch'],
+    'Frontend' => ['Server-rendered HTML and CSS', 'Vanilla JavaScript', 'React and TypeScript islands, built with Vite', 'Motion for animation'],
+    'Testing' => ['PHPUnit, with integration tests on PostgreSQL', 'Vitest and React Testing Library', 'Node\'s test runner', 'Playwright end-to-end'],
+    'Deployment' => ['Docker', 'Render', 'Resend for email'],
+];
+
+$releases = [
+    [
+        'name' => 'Version 1',
+        'when' => 'Summer 2026',
+        'text' => 'The team builder, team analysis, saved teams, and Showdown import and export, on a custom PHP framework.',
+    ],
+    [
+        'name' => 'Version 2',
+        'when' => 'September 2026',
+        'text' => 'Accounts with email verification, the Pokédex, public teams, likes, follows, profiles, and the dashboard feed.',
+    ],
+    [
+        'name' => 'Version 2.1',
+        'when' => 'November 2026',
+        'text' => 'What players asked for: regional forms, Mega Evolutions, the defensive chart, meta usage stats, and the damage calculator.',
+    ],
+    [
+        'name' => 'Version 3',
+        'when' => 'In progress',
+        'text' => 'React islands for the calculator, analysis, and home page; bug reports and suggestions; follower lists, notifications, trainer search, and bookmarks.',
+        'current' => true,
+    ],
+];
+
+$nextUp = [
+    'A page for reviewing bug reports and suggestions',
+    'Every test suite running on each push (CI)',
+    'The team builder rebuilt in React',
+    'Automated accessibility checks',
+];
+
+$escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 ?>
 
 <main class="about-page" id="main-content">
+
     <!-- Hero -->
     <section class="about-hero">
-        <div class="container">
-            <p class="eyebrow">
-                About Brymon
-            </p>
+        <div class="container about-hero-grid">
+            <div class="about-hero-copy">
+                <p class="home-section-eyebrow">About Brymon</p>
 
-            <h1>
-                Built for Pokémon trainers.
-            </h1>
+                <h1>Built for Pokémon trainers.</h1>
 
-            <p class="about-introduction">
-                Build, analyze, organize, and export Pokémon teams
-                with a modern team-building experience powered by
-                PokéAPI.
-            </p>
-        </div>
-    </section>
+                <p class="about-hero-lead">
+                    Brymon is a free team builder for Pokémon battles: build a
+                    team, see where it's weak, check it against the meta, and
+                    share it with other trainers.
+                </p>
+            </div>
 
-    <!-- Main overview -->
-    <section class="about-overview">
-        <div class="container about-overview-grid">
-            <article class="about-main-card">
-                <div class="about-artwork">
+            <?php // Pokémon HOME renders from Showdown, like the home page's hero. ?>
+            <div
+                class="about-hero-team"
+                role="img"
+                aria-label="Bulbasaur, Pikachu, Charmander, and Squirtle"
+            >
+                <?php foreach (['bulbasaur', 'pikachu', 'charmander', 'squirtle'] as $index => $spriteId): ?>
                     <img
-                        src="/images/about-pokemon.png"
-                        alt="Bulbasaur, Pikachu, Charmander, and Squirtle"
+                        class="about-hero-sprite about-hero-sprite--<?= $index + 1 ?>"
+                        src="https://play.pokemonshowdown.com/sprites/home-centered/<?= $spriteId ?>.png"
+                        alt=""
+                        width="160"
+                        height="160"
+                        draggable="false"
                     >
-                </div>
-
-                <div class="about-main-content">
-                    <h2>
-                        About <span>Brymon</span>
-                    </h2>
-
-                    <p class="about-main-lead">
-                        Brymon is a modern Pokémon team-building
-                        application designed to help trainers create
-                        complete teams, customize Pokémon sets, and
-                        manage their favorite builds in one place.
-                    </p>
-
-                    <p>
-                        Search for Pokémon, configure abilities, items,
-                        moves, EVs, IVs, and natures, review shared
-                        weaknesses and type distribution, and transfer
-                        teams between Brymon and Pokémon Showdown.
-                    </p>
-
-                    <div class="about-benefit-grid">
-                        <article class="about-benefit">
-                            <span
-                                class="about-benefit-icon"
-                                aria-hidden="true"
-                            >
-                                <svg viewBox="0 0 24 24">
-                                    <path d="M13 2 3 14h8l-1 8 10-12h-8z"></path>
-                                </svg>
-                            </span>
-
-                            <div>
-                                <h3>Fast</h3>
-
-                                <p>
-                                    Quickly search for Pokémon and build
-                                    complete teams without unnecessary
-                                    friction.
-                                </p>
-                            </div>
-                        </article>
-
-                        <article class="about-benefit">
-                            <span
-                                class="about-benefit-icon"
-                                aria-hidden="true"
-                            >
-                                <svg viewBox="0 0 24 24">
-                                    <path d="M12 3v18"></path>
-                                    <path d="M3 12h18"></path>
-                                    <path d="m5 5 14 14"></path>
-                                    <path d="m19 5-14 14"></path>
-                                </svg>
-                            </span>
-
-                            <div>
-                                <h3>Simple</h3>
-
-                                <p>
-                                    A focused interface keeps advanced
-                                    team configuration approachable.
-                                </p>
-                            </div>
-                        </article>
-
-                        <article class="about-benefit">
-                            <span
-                                class="about-benefit-icon"
-                                aria-hidden="true"
-                            >
-                                <svg viewBox="0 0 24 24">
-                                    <path d="M4 5h16v14H4z"></path>
-                                    <path d="M8 5V3h8v2"></path>
-                                    <path d="M8 9h8"></path>
-                                    <path d="M8 13h8"></path>
-                                </svg>
-                            </span>
-
-                            <div>
-                                <h3>Organized</h3>
-
-                                <p>
-                                    Save, edit, and revisit multiple team
-                                    ideas from one account.
-                                </p>
-                            </div>
-                        </article>
-                    </div>
-                </div>
-            </article>
-
-            <aside class="about-audience-card">
-                <p class="about-card-eyebrow">
-                    Built for Trainers
-                </p>
-
-                <div class="audience-list">
-                    <article class="audience-item">
-                        <span
-                            class="audience-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="8"></circle>
-                                <path d="M4 12h16"></path>
-                                <circle cx="12" cy="12" r="2"></circle>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Casual Players</h3>
-
-                            <p>
-                                Experiment with fun team ideas and save
-                                combinations featuring your favorite
-                                Pokémon.
-                            </p>
-                        </div>
-                    </article>
-
-                    <article class="audience-item">
-                        <span
-                            class="audience-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <path d="M8 3h8v4a4 4 0 0 1-8 0z"></path>
-                                <path d="M6 5H3v2a4 4 0 0 0 4 4"></path>
-                                <path d="M18 5h3v2a4 4 0 0 1-4 4"></path>
-                                <path d="M12 11v5"></path>
-                                <path d="M8 21h8"></path>
-                                <path d="M10 16h4v5h-4z"></path>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Competitive Battlers</h3>
-
-                            <p>
-                                Fine-tune complete sets, study the meta,
-                                calculate damage, and export directly to
-                                Pokémon Showdown.
-                            </p>
-                        </div>
-                    </article>
-
-                    <article class="audience-item">
-                        <span
-                            class="audience-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <path d="M4 5h16v14H4z"></path>
-                                <path d="M8 9h8"></path>
-                                <path d="M8 13h8"></path>
-                                <path d="M8 17h5"></path>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Collectors and Planners</h3>
-
-                            <p>
-                                Organize multiple teams and return to
-                                your saved ideas whenever inspiration
-                                strikes.
-                            </p>
-                        </div>
-                    </article>
-                </div>
-            </aside>
-        </div>
-    </section>
-
-    <!-- Features and data source -->
-    <section class="about-details">
-        <div class="container about-details-grid">
-            <article class="about-features-card">
-                <p class="about-card-eyebrow">
-                    Core Features
-                </p>
-
-                <div class="about-feature-grid">
-                    <article class="about-feature-item">
-                        <span
-                            class="about-feature-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <circle cx="11" cy="11" r="7"></circle>
-                                <path d="m20 20-4-4"></path>
-                                <path d="M11 8v6"></path>
-                                <path d="M8 11h6"></path>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Pokémon Search</h3>
-
-                            <p>
-                                Search and filter Pokémon by name, type,
-                                generation, and sort order.
-                            </p>
-                        </div>
-                    </article>
-
-                    <article class="about-feature-item">
-                        <span
-                            class="about-feature-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <path d="M4 6h16"></path>
-                                <path d="M4 12h16"></path>
-                                <path d="M4 18h16"></path>
-                                <circle cx="8" cy="6" r="1"></circle>
-                                <circle cx="14" cy="12" r="1"></circle>
-                                <circle cx="10" cy="18" r="1"></circle>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Set Customization</h3>
-
-                            <p>
-                                Configure abilities, items, natures,
-                                moves, EVs, IVs, and nicknames.
-                            </p>
-                        </div>
-                    </article>
-
-                    <article class="about-feature-item">
-                        <span
-                            class="about-feature-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <path d="M4 19V9"></path>
-                                <path d="M10 19V5"></path>
-                                <path d="M16 19v-7"></path>
-                                <path d="M22 19V2"></path>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Team Analysis</h3>
-
-                            <p>
-                                A defensive coverage chart across all 18
-                                types, shared weaknesses, immunities, and
-                                type distribution.
-                            </p>
-                        </div>
-                    </article>
-
-                    <article class="about-feature-item">
-                        <span
-                            class="about-feature-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <path d="M5 4h12l2 2v14H5z"></path>
-                                <path d="M8 4v6h8V4"></path>
-                                <path d="M9 17h6"></path>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Saved Teams</h3>
-
-                            <p>
-                                Create, edit, delete, search, and sort
-                                multiple teams from your account.
-                            </p>
-                        </div>
-                    </article>
-
-                    <article class="about-feature-item">
-                        <span
-                            class="about-feature-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <path d="M8 7 4 11l4 4"></path>
-                                <path d="M4 11h12"></path>
-                                <path d="m16 17 4-4-4-4"></path>
-                                <path d="M20 13H8"></path>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Showdown Integration</h3>
-
-                            <p>
-                                Import and export teams using Pokémon
-                                Showdown's familiar text format.
-                            </p>
-                        </div>
-                    </article>
-
-                    <article class="about-feature-item">
-                        <span
-                            class="about-feature-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <path d="M4 4h16v16H4z"></path>
-                                <path d="M7 8h10"></path>
-                                <path d="M7 12h10"></path>
-                                <path d="M7 16h6"></path>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Team Notes</h3>
-
-                            <p>
-                                Save strategy reminders and useful notes
-                                alongside each team.
-                            </p>
-                        </div>
-                    </article>
-
-                    <article class="about-feature-item">
-                        <span
-                            class="about-feature-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <path d="m12 3 1.9 5.8L20 10.5l-5 3.6 1.9 5.9L12 16.4 7.1 20l1.9-5.9-5-3.6 6.1-1.7z"></path>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Forms and Megas</h3>
-
-                            <p>
-                                Use regional forms and Mega Evolutions,
-                                with the right typing and abilities.
-                            </p>
-                        </div>
-                    </article>
-
-                    <article class="about-feature-item">
-                        <span
-                            class="about-feature-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <path d="m3 17 6-6 4 4 8-8"></path>
-                                <path d="M14 7h7v7"></path>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Meta Usage Stats</h3>
-
-                            <p>
-                                See what's popular in each Smogon format
-                                and apply common sets in one click.
-                            </p>
-                        </div>
-                    </article>
-
-                    <article class="about-feature-item">
-                        <span
-                            class="about-feature-icon"
-                            aria-hidden="true"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <rect x="5" y="2" width="14" height="20" rx="2"></rect>
-                                <path d="M8 6h8"></path>
-                                <path d="M8 11h2"></path>
-                                <path d="M14 11h2"></path>
-                                <path d="M8 15h2"></path>
-                                <path d="M14 15h2"></path>
-                            </svg>
-                        </span>
-
-                        <div>
-                            <h3>Damage Calculator</h3>
-
-                            <p>
-                                Check damage ranges and KO chances, the
-                                same way Pokémon Showdown does.
-                            </p>
-                        </div>
-                    </article>
-                </div>
-            </article>
-
-            <aside class="about-source-card">
-                <p class="about-card-eyebrow">
-                    Powered by PokéAPI
-                </p>
-
-                <p>
-                    Brymon uses PokéAPI to retrieve Pokémon species,
-                    sprites, types, abilities, moves, items, stats, and
-                    related game data.
-                </p>
-
-                <p>
-                    Usage stats come from Smogon, and damage calculations
-                    from @smogon/calc, the engine behind Pokémon
-                    Showdown's calculator.
-                </p>
-
-                <a
-                    class="pokeapi-logo-link"
-                    href="https://pokeapi.co/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Visit the PokéAPI website"
-                >
-                    <img
-                        class="pokeapi-logo"
-                        src="/images/pokeapi.png"
-                        alt="PokéAPI"
-                    >
-                </a>
-
-                <a
-                    class="pokeapi-text-link"
-                    href="https://pokeapi.co/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    Visit PokéAPI
-                </a>
-            </aside>
-        </div>
-    </section>
-
-    <!-- Project details -->
-    <section class="about-project-details">
-        <div class="container">
-            <div class="about-project-grid">
-                <article class="about-project-card">
-                    <h2>About the Project</h2>
-
-                    <p>
-                        Brymon was developed as a full-stack Pokémon
-                        team-building application focused on usability,
-                        organization, and competitive team preparation.
-                    </p>
-
-                    <p>
-                        The project also demonstrates custom PHP
-                        architecture, authentication and authorization,
-                        relational database design, third-party API
-                        integration, responsive interface development,
-                        asynchronous JavaScript, application security,
-                        automated testing, and production deployment.
-                    </p>
-                </article>
-
-                <article class="about-project-card">
-                    <h2>Technology</h2>
-
-                    <div class="about-technology-groups">
-                        <div>
-                            <h3>Backend</h3>
-
-                            <ul>
-                                <li>PHP 8</li>
-                                <li>Custom MVC architecture</li>
-                                <li>PostgreSQL</li>
-                                <li>PDO</li>
-                                <li>Composer PSR-4 autoloading</li>
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h3>Frontend</h3>
-
-                            <ul>
-                                <li>Semantic HTML</li>
-                                <li>Responsive CSS</li>
-                                <li>Vanilla JavaScript</li>
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h3>Integrations</h3>
-
-                            <ul>
-                                <li>PokéAPI</li>
-                                <li>Pokémon Showdown import/export</li>
-                                <li>Smogon usage stats</li>
-                                <li>@smogon/calc</li>
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h3>Testing and Deployment</h3>
-
-                            <ul>
-                                <li>PHPUnit</li>
-                                <li>Playwright</li>
-                                <li>Node test runner</li>
-                                <li>Render</li>
-                                <li>PostgreSQL production database</li>
-                            </ul>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="about-project-card">
-                    <h2>Current Version</h2>
-
-                    <p class="about-version">
-                        Version 2.1
-                    </p>
-
-                    <ul class="about-version-list">
-                        <li>Full Pokémon team builder and team analysis</li>
-                        <li>Regional forms and Mega Evolutions</li>
-                        <li>Defensive coverage chart</li>
-                        <li>Meta usage stats and Popular Sets suggestions</li>
-                        <li>Damage calculator</li>
-                        <li>Pokédex</li>
-                        <li>Public teams, likes, profiles, and following</li>
-                        <li>Showdown import and export</li>
-                        <li>Email verification and password reset</li>
-                        <li>
-                            Automated unit, integration, and E2E testing
-                        </li>
-                    </ul>
-
-                    <h3>Future Roadmap</h3>
-
-                    <ul>
-                        <li>
-                            Automated testing on every push (CI/CD)
-                        </li>
-                        <li>
-                            A React and TypeScript team analysis view
-                        </li>
-                        <li>A small Laravel-powered API</li>
-                        <li>Uploaded profile pictures</li>
-                    </ul>
-                </article>
+                <?php endforeach; ?>
             </div>
         </div>
     </section>
+
+    <?php if ($storyParagraphs !== []): ?>
+        <!-- Why I built it -->
+        <section class="about-section about-story" aria-labelledby="story-heading">
+            <div class="container about-narrow" data-reveal>
+                <p class="home-section-eyebrow">Why I built it</p>
+                <h2 id="story-heading">From the developer</h2>
+
+                <?php foreach ($storyParagraphs as $paragraph): ?>
+                    <p><?= $escape($paragraph) ?></p>
+                <?php endforeach; ?>
+
+                <p class="about-story-signature">Bryan</p>
+            </div>
+        </section>
+    <?php endif; ?>
+
+    <!-- What you can do -->
+    <section class="about-section" aria-labelledby="features-heading">
+        <div class="container">
+            <div class="about-section-header" data-reveal>
+                <p class="home-section-eyebrow">What you can do</p>
+                <h2 id="features-heading">Everything for a team, in one place.</h2>
+            </div>
+
+            <div class="about-feature-grid">
+                <?php foreach ($featureGroups as $group): ?>
+                    <article class="about-feature-card" data-reveal>
+                        <span class="about-feature-icon" aria-hidden="true">
+                            <i class="fa-solid <?= $group['icon'] ?>"></i>
+                        </span>
+
+                        <h3><?= $escape($group['title']) ?></h3>
+
+                        <ul>
+                            <?php foreach ($group['items'] as $item): ?>
+                                <li><?= $escape($item) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+
+                        <a class="feature-row-link" href="<?= $group['link']['href'] ?>">
+                            <?= $escape($group['link']['label']) ?>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+
+    <!-- Built with players -->
+    <section class="about-section about-feedback">
+        <div class="container about-feedback-card" data-reveal>
+            <span class="about-feature-icon" aria-hidden="true">
+                <i class="fa-solid fa-comments"></i>
+            </span>
+
+            <div>
+                <h2>Built with player feedback</h2>
+                <p>
+                    Regional forms, Mega Evolutions, the defensive chart, meta
+                    stats, and the damage calculator were all asked for by
+                    players. Found a bug, or want something added?
+                </p>
+            </div>
+
+            <a class="button button-primary" href="/feedback">Send feedback</a>
+        </div>
+    </section>
+
+    <!-- Credits -->
+    <section class="about-section" aria-labelledby="credits-heading">
+        <div class="container">
+            <div class="about-section-header" data-reveal>
+                <p class="home-section-eyebrow">Credits</p>
+                <h2 id="credits-heading">Made possible by the community.</h2>
+            </div>
+
+            <ul class="about-credits" data-reveal>
+                <?php foreach ($credits as $credit): ?>
+                    <li class="about-credit">
+                        <a href="<?= $escape($credit['href']) ?>" target="_blank" rel="noopener noreferrer">
+                            <?= $escape($credit['name']) ?>
+                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            <span class="visually-hidden">(opens in a new tab)</span>
+                        </a>
+                        <p><?= $escape($credit['text']) ?></p>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+
+            <p class="about-disclaimer" data-reveal>
+                Brymon is a fan project. It isn't affiliated with or endorsed
+                by Nintendo, Game Freak, Creatures, or The Pokémon Company.
+                Pokémon and its names and images are trademarks of their
+                respective owners.
+            </p>
+        </div>
+    </section>
+
+    <!-- How it's built -->
+    <section class="about-section about-built" aria-labelledby="built-heading">
+        <div class="container">
+            <div class="about-section-header about-section-header--split" data-reveal>
+                <div>
+                    <p class="home-section-eyebrow">How it's built</p>
+                    <h2 id="built-heading">A hand-built full-stack app.</h2>
+                    <p>
+                        No framework on the backend: routing, sessions, and
+                        security are written by hand. React is used only where
+                        a page has a lot going on, one page at a time.
+                    </p>
+                </div>
+
+                <a
+                    class="button button-secondary about-code-link"
+                    href="https://github.com/bryanarius/Brymon-Team-Builder"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <i class="fa-brands fa-github" aria-hidden="true"></i>
+                    View the code on GitHub
+                    <span class="visually-hidden">(opens in a new tab)</span>
+                </a>
+            </div>
+
+            <div class="about-tech-grid" data-reveal>
+                <?php foreach ($techGroups as $groupName => $items): ?>
+                    <div class="about-tech-group">
+                        <h3><?= $escape($groupName) ?></h3>
+                        <ul>
+                            <?php foreach ($items as $item): ?>
+                                <li><?= $escape($item) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+
+    <!-- Releases -->
+    <section class="about-section" aria-labelledby="releases-heading">
+        <div class="container about-narrow">
+            <div class="about-section-header" data-reveal>
+                <p class="home-section-eyebrow">Releases</p>
+                <h2 id="releases-heading">How Brymon got here.</h2>
+            </div>
+
+            <ol class="about-timeline">
+                <?php foreach ($releases as $release): ?>
+                    <li class="about-release<?= !empty($release['current']) ? ' is-current' : '' ?>" data-reveal>
+                        <p class="about-release-when"><?= $escape($release['when']) ?></p>
+                        <h3><?= $escape($release['name']) ?></h3>
+                        <p><?= $escape($release['text']) ?></p>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+
+            <div class="about-next" data-reveal>
+                <h3>Next up</h3>
+                <ul>
+                    <?php foreach ($nextUp as $item): ?>
+                        <li><?= $escape($item) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        </div>
+    </section>
+
 </main>
 
 <?php require dirname(__DIR__) . '/layouts/footer.php'; ?>
