@@ -87,6 +87,18 @@ A failed Showdown import names the problem and can be reported in one click, wit
 
 ![Brymon Showdown Import Error](docs/screenshots/import-error.png)
 
+### Sign In and Sign Up
+
+The form comes first on a phone. Passwords have Show / Hide, and sign up checks the password as you type, using the same rules as the server.
+
+![Brymon sign in page](docs/screenshots/sign-in.png)
+
+![Brymon sign up page with password hints](docs/screenshots/sign-up.png)
+
+### About
+
+![Brymon About page](docs/screenshots/about.png)
+
 ### On a Phone
 
 ![Brymon on a phone: landing page, profile, trainer search, and notifications](docs/screenshots/mobile.png)
@@ -198,6 +210,7 @@ The visual design system: layout, typography, spacing, and component styles.
 - Registration with email verification (and resending the verification email)
 - Login blocked until the email is verified
 - Password reset by email
+- Show / Hide on password fields, and password hints on sign up that use the server's rules
 - Account settings: change username and password
 - Password hashing, session regeneration after login, and idle and absolute session timeouts
 - Protected routes, CSRF protection, and secure logout
