@@ -8,20 +8,22 @@ $savedTeams = $savedTeams ?? null;
 require dirname(__DIR__) . '/layouts/header.php';
 ?>
 
-<main class="calc-page" id="main-content">
+<main class="calc-page page-glow" id="main-content">
     <div class="container">
 
-        <header class="calc-header">
-            <p class="eyebrow">Competitive</p>
+        <header class="page-header calc-header">
+            <div class="page-header-text">
+                <p class="page-header-eyebrow">Competitive</p>
 
-            <h1>Damage Calculator</h1>
+                <h1>Damage Calculator</h1>
 
-            <p class="calc-intro">
-                See how much damage the attacker's moves do to the defender,
-                as a percentage of its HP. Damage has a random roll, so each
-                move shows a range, and how many hits it takes to knock the
-                defender out.
-            </p>
+                <p class="page-header-lead">
+                    See how much damage the attacker's moves do to the defender,
+                    as a percentage of its HP. Damage has a random roll, so each
+                    move shows a range, and how many hits it takes to knock the
+                    defender out.
+                </p>
+            </div>
         </header>
 
         <?php

@@ -11,7 +11,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatTypeName } from "../analysis/team-analysis";
 import { analyzeDemoTeam, DEMO_PASTE, DEMO_TEAM, type DemoPokemon } from "./showdown-demo";
-import { showdownHomeSpriteUrl } from "./showdown-sprites";
+import { showdownHomeSpriteUrl } from "../showdown-sprites";
 
 /*
 |--------------------------------------------------------------------------

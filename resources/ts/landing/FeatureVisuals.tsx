@@ -8,7 +8,7 @@ import {
 } from "../analysis/team-analysis";
 import type { HeroPokemon } from "./HeroMetaTeam";
 import { DEMO_TEAM, type DemoPokemon } from "./showdown-demo";
-import { showdownHomeSpriteUrl } from "./showdown-sprites";
+import { showdownHomeSpriteUrl } from "../showdown-sprites";
 
 /*
 |--------------------------------------------------------------------------

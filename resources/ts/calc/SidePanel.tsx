@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Combobox } from "../components/Combobox";
+import { PokemonSprite } from "../components/PokemonSprite";
 import { TypeBadge } from "../components/TypeBadge";
 import {
   abilityNames,
@@ -72,7 +73,13 @@ export function SidePanel({ side, title, children }: SidePanelProps) {
       aria-labelledby={fieldId("heading")}
     >
       <header className="calc-side-header">
-        <h2 id={fieldId("heading")}>{title}</h2>
+        <div className="calc-side-identity">
+          {pokemon && (
+            <PokemonSprite name={pokemon.name} size={56} className="calc-side-sprite" />
+          )}
+
+          <h2 id={fieldId("heading")}>{title}</h2>
+        </div>
 
         <div className="calc-types" id={fieldId("types")}>
           {pokemon?.types.map((type) => <TypeBadge key={type} type={type} />)}

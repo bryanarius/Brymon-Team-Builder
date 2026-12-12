@@ -1,5 +1,5 @@
 import { domAnimation, LazyMotion, m, MotionConfig } from "motion/react";
-import { showdownHomeSpriteUrl } from "./showdown-sprites";
+import { showdownHomeSpriteUrl } from "../showdown-sprites";
 
 /*
 |--------------------------------------------------------------------------

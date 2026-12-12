@@ -86,3 +86,34 @@ test("reading calculator state outside the provider fails loudly", () => {
 
   vi.mocked(console.error).mockRestore();
 });
+
+// Sprites are decorative (alt=""), so they're found by tag, not by role.
+function spriteFiles(container: HTMLElement | null): string[] {
+  return [...(container?.querySelectorAll("img") ?? [])].map((img) =>
+    (img.getAttribute("src") ?? "").split("/").pop() ?? "",
+  );
+}
+
+test("the matchup and each panel show their Pokémon", () => {
+  render(<DamageCalculator savedTeams={null} linkedPokemon={null} />);
+
+  // Facing off: attacker first, then defender.
+  expect(spriteFiles(document.querySelector(".calc-matchup-banner"))).toEqual([
+    "greattusk.png",
+    "kingambit.png",
+  ]);
+  expect(spriteFiles(screen.getByRole("region", { name: "Attacker" }))).toContain("greattusk.png");
+  expect(spriteFiles(screen.getByRole("region", { name: "Defender" }))).toContain("kingambit.png");
+});
+
+test("loading a saved Pokémon changes that panel's sprite", () => {
+  render(<DamageCalculator savedTeams={savedTeams} linkedPokemon={null} />);
+
+  fireEvent.change(panel("Defender").getByLabelText("Load a saved Pokémon"), {
+    target: { value: "12:2" },
+  });
+
+  expect(spriteFiles(screen.getByRole("region", { name: "Defender" }))).toContain(
+    "samurott-hisui.png",
+  );
+});

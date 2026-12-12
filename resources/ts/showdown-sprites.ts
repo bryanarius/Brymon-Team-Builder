@@ -3,9 +3,10 @@
 | Showdown Sprites
 |--------------------------------------------------------------------------
 |
-| Usage stats name Pokémon the way Showdown does ("Great Tusk",
-| "Ogerpon-Wellspring"), so their sprites come from Showdown too. Same
-| rules as getShowdownSpriteUrl() in public/js/meta.js.
+| Usage stats and @smogon/calc name Pokémon the way Showdown does ("Great
+| Tusk", "Ogerpon-Wellspring"), so their sprites come from Showdown too.
+| Shared by the landing page and the damage calculator. Same rules as
+| getShowdownSpriteUrl() in public/js/meta.js.
 |
 */
 

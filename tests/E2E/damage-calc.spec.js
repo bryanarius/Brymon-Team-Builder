@@ -29,6 +29,15 @@ test("calculator shows damage, KO chances, and reacts to changes", async ({
     "Great Tusk attacking Kingambit",
   );
 
+  // The two Pokémon face off either side of the matchup, and both load.
+  await expect
+    .poll(() =>
+      page
+        .locator(".calc-matchup-banner img")
+        .evaluateAll((images) => images.filter((image) => image.complete && image.naturalWidth > 0).length),
+    )
+    .toBe(2);
+
   // Booster Energy activates Protosynthesis.
   await expect(result("Headlong Rush")).toContainText("108.9% – 128.2%");
   await expect(result("Headlong Rush")).toContainText("Guaranteed OHKO");

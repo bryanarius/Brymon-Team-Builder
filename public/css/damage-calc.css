@@ -2,38 +2,20 @@
 
 .calc-page {
   padding: 2.5rem 0 4rem;
-  background:
-    radial-gradient(
-      circle at 80% 20%,
-      rgba(40, 105, 223, 0.1),
-      transparent 32%
-    ),
-    var(--app-background);
 }
 
+/* Heading, label, and intro come from the shared .page-header (base.css). */
 .calc-header {
   margin-bottom: 1.75rem;
-}
-
-.calc-header h1 {
-  margin: 0 0 0.75rem;
-  font-size: clamp(2.4rem, 5vw, 3.4rem);
-  line-height: 1.05;
-}
-
-.calc-intro {
-  max-width: 62ch;
-  margin: 0;
-  color: var(--text-muted);
-  line-height: 1.5;
 }
 
 .calc-panel {
   min-width: 0;
   padding: 1.25rem;
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
-  background: var(--app-panel);
+  border: 1px solid rgba(91, 143, 243, 0.26);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(20, 40, 78, 0.75), rgba(10, 25, 51, 0.85));
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.2);
 }
 
 .calc-panel h2 {
@@ -164,9 +146,9 @@
   align-items: center;
   gap: 0.5rem 0.75rem;
   padding: 0.85rem 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: 10px;
-  background: var(--app-panel-dark);
+  border: 1px solid rgba(91, 143, 243, 0.2);
+  border-radius: 12px;
+  background: rgba(5, 14, 31, 0.55);
 }
 
 .calc-result-heading {
@@ -424,5 +406,69 @@
   .calc-result-list,
   .calc-conditions .calc-fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Matchup: the attacker and defender facing off, names between them. */
+.calc-matchup-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(244, 197, 66, 0.1), transparent 60%),
+    rgba(5, 14, 31, 0.35);
+}
+
+.calc-matchup-banner .calc-matchup {
+  margin: 0;
+  color: #dce7f6;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.calc-matchup-sprite {
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.45));
+}
+
+/* HOME renders mostly face left; mirror the attacker so the two face off. */
+.calc-matchup-sprite--attacker {
+  transform: scaleX(-1);
+}
+
+/* The chosen Pokémon beside "Attacker" / "Defender". */
+.calc-side-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.calc-side-sprite {
+  flex-shrink: 0;
+  margin: -0.5rem 0;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+}
+
+@media (max-width: 560px) {
+  .calc-matchup-banner {
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  .calc-matchup-sprite {
+    width: 60px;
+    height: 60px;
+  }
+
+  .calc-matchup-banner .calc-matchup {
+    font-size: 0.92rem;
   }
 }

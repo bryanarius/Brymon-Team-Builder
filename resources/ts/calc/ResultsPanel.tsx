@@ -1,3 +1,4 @@
+import { PokemonSprite } from "../components/PokemonSprite";
 import { TypeBadge } from "../components/TypeBadge";
 import {
   capitalizeFirst,
@@ -36,10 +37,24 @@ export function ResultsPanel({ matchup, onSwap }: ResultsPanelProps) {
           <p className="calc-message">{matchup.message}</p>
         ) : (
           <>
-            <p className="calc-matchup">
-              {getCalcDisplayName(matchup.attackerName)} attacking{" "}
-              {getCalcDisplayName(matchup.defenderName)}
-            </p>
+            <div className="calc-matchup-banner">
+              <PokemonSprite
+                name={matchup.attackerName}
+                size={84}
+                className="calc-matchup-sprite calc-matchup-sprite--attacker"
+              />
+
+              <p className="calc-matchup">
+                {getCalcDisplayName(matchup.attackerName)} attacking{" "}
+                {getCalcDisplayName(matchup.defenderName)}
+              </p>
+
+              <PokemonSprite
+                name={matchup.defenderName}
+                size={84}
+                className="calc-matchup-sprite"
+              />
+            </div>
 
             <ol className="calc-result-list">
               {matchup.results.map((result) => (

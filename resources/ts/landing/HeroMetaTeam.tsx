@@ -9,7 +9,7 @@ import {
   type Variants,
 } from "motion/react";
 import { useState, type PointerEvent } from "react";
-import { showdownHomeSpriteUrl } from "./showdown-sprites";
+import { showdownHomeSpriteUrl } from "../showdown-sprites";
 
 /*
 |--------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { showdownHomeSpriteUrl, showdownSpriteId } from "../../resources/ts/landing/showdown-sprites";
+import { showdownHomeSpriteUrl, showdownSpriteId } from "../../resources/ts/showdown-sprites";
 
 test("Showdown names become sprite ids", () => {
   expect(showdownSpriteId("Great Tusk")).toBe("greattusk");
