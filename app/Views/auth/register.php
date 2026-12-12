@@ -12,180 +12,139 @@ $old = $old ?? [];
 
 
 <main class="auth-page" id="main-content">
-    <div class="auth-background-glow auth-background-glow--left"></div>
-    <div class="auth-background-glow auth-background-glow--right"></div>
+    <div class="container auth-layout">
+        <section class="auth-card auth-card--register" aria-labelledby="auth-title">
+            <div class="auth-card-header">
+                <span class="auth-card-badge">CREATE TRAINER PROFILE</span>
 
-    <section class="auth-container">
-        <div class="auth-brand">
-            <a href="/" class="auth-logo" aria-label="Brymon home">
-                <img
-                    src="/images/logo/brymon-stacked.png"
-                    alt="Brymon"
-                    class="auth-logo-image auth-logo-image--stacked"
-                >
-            </a>
+                <h1 id="auth-title">Sign Up</h1>
 
-            <span class="auth-eyebrow">BUILD • STRATEGIZE • BATTLE</span>
-
-            <h1>Begin Your Journey</h1>
-
-            <p>
-                Create your Brymon account and start building powerful,
-                organized Pokémon teams.
-            </p>
-
-            <div class="auth-benefits">
-                <div class="auth-benefit">
-                    <span class="auth-benefit-icon">01</span>
-
-                    <div>
-                        <strong>Create custom teams</strong>
-                        <span>Build teams around your preferred strategy.</span>
-                    </div>
-                </div>
-
-                <div class="auth-benefit">
-                    <span class="auth-benefit-icon">02</span>
-
-                    <div>
-                        <strong>Save and organize</strong>
-                        <span>Keep multiple team ideas in one convenient place.</span>
-                    </div>
-                </div>
-
-                <div class="auth-benefit">
-                    <span class="auth-benefit-icon">03</span>
-
-                    <div>
-                        <strong>Continue anywhere</strong>
-                        <span>Sign back in and pick up where you left off.</span>
-                    </div>
-                </div>
+                <p>Create your account to begin building.</p>
             </div>
-        </div>
 
-        <div class="auth-card-wrapper">
-            <section class="auth-card auth-card--register">
-                <div class="auth-card-header">
-                    <span class="auth-card-badge">CREATE TRAINER PROFILE</span>
+            <form
+                method="POST"
+                action="/register"
+                class="auth-form"
+                data-submit-lock
+                data-submit-label="Creating account…"
+            >
 
-                    <h2>Sign Up</h2>
-
-                    <p>Create your account to begin building.</p>
-                </div>
-
-                <form
-                    method="POST"
-                    action="/register"
-                    class="auth-form"
-                    data-submit-lock
-                    data-submit-label="Creating account…"
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= htmlspecialchars(
+                        \App\Core\Csrf::token(),
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>"
                 >
+
+                <div class="form-group">
+                    <label for="username">Username</label>
 
                     <input
-                        type="hidden"
-                        name="csrf_token"
+                        type="text"
+                        id="username"
+                        name="username"
                         value="<?= htmlspecialchars(
-                            \App\Core\Csrf::token(),
+                            $old['username'] ?? '',
                             ENT_QUOTES,
                             'UTF-8'
                         ) ?>"
+                        placeholder="Choose a trainer name"
+                        autocomplete="username"
+                        class="<?= isset($errors['username'])
+                            ? 'input-error'
+                            : '' ?>"
                     >
 
-                    <div class="form-group">
-                        <label for="username">Username</label>
-
-                        <input
-                            type="text"
-                            id="username"
-                            name="username"
-                            value="<?= htmlspecialchars(
-                                $old['username'] ?? '',
+                    <?php if (isset($errors['username'])): ?>
+                        <p class="form-error">
+                            <?= htmlspecialchars(
+                                $errors['username'],
                                 ENT_QUOTES,
                                 'UTF-8'
-                            ) ?>"
-                            placeholder="Choose a trainer name"
-                            autocomplete="username"
-                            class="<?= isset($errors['username'])
-                                ? 'input-error'
-                                : '' ?>"
-                        >
+                            ) ?>
+                        </p>
+                    <?php endif; ?>
+                </div>
 
-                        <?php if (isset($errors['username'])): ?>
-                            <p class="form-error">
-                                <?= htmlspecialchars(
-                                    $errors['username'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-                            </p>
-                        <?php endif; ?>
-                    </div>
+                <div class="form-group">
+                    <label for="email">Email address</label>
 
-                    <div class="form-group">
-                        <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="<?= htmlspecialchars(
+                            $old['email'] ?? '',
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>"
+                        placeholder="trainer@example.com"
+                        autocomplete="email"
+                        class="<?= isset($errors['email'])
+                            ? 'input-error'
+                            : '' ?>"
+                    >
 
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            value="<?= htmlspecialchars(
-                                $old['email'] ?? '',
+                    <?php if (isset($errors['email'])): ?>
+                        <p class="form-error">
+                            <?= htmlspecialchars(
+                                $errors['email'],
                                 ENT_QUOTES,
                                 'UTF-8'
-                            ) ?>"
-                            placeholder="trainer@example.com"
-                            autocomplete="email"
-                            class="<?= isset($errors['email'])
-                                ? 'input-error'
-                                : '' ?>"
-                        >
+                            ) ?>
+                        </p>
+                    <?php endif; ?>
+                </div>
 
-                        <?php if (isset($errors['email'])): ?>
-                            <p class="form-error">
-                                <?= htmlspecialchars(
-                                    $errors['email'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-                            </p>
-                        <?php endif; ?>
-                    </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Password</label>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="password">Password</label>
-
+                        <div class="password-field">
                             <input
                                 type="password"
                                 id="password"
+                                data-password-input
+                                aria-describedby="password-hint"
                                 name="password"
-                                placeholder="At least 8 characters"
+                                placeholder="Create a password"
                                 autocomplete="new-password"
                                 class="<?= isset($errors['password'])
                                     ? 'input-error'
                                     : '' ?>"
                             >
 
-                            <?php if (isset($errors['password'])): ?>
-                                <p class="form-error">
-                                    <?= htmlspecialchars(
-                                        $errors['password'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>
-                                </p>
-                            <?php endif; ?>
+                            <button type="button" class="password-toggle" data-password-toggle aria-controls="password" aria-pressed="false" hidden><span data-password-toggle-label>Show</span><span class="visually-hidden"> password</span></button>
                         </div>
 
-                        <div class="form-group">
-                            <label for="password_confirmation">
-                                Confirm password
-                            </label>
+                        <p class="password-hint" id="password-hint" data-password-hint="length">At least 8 characters</p>
 
+                        <?php if (isset($errors['password'])): ?>
+                            <p class="form-error">
+                                <?= htmlspecialchars(
+                                    $errors['password'],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
+                            </p>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password_confirmation">
+                            Confirm password
+                        </label>
+
+                        <div class="password-field">
                             <input
                                 type="password"
                                 id="password_confirmation"
+                                data-password-confirmation
+                                aria-describedby="password-match-hint"
                                 name="password_confirmation"
                                 placeholder="Repeat password"
                                 autocomplete="new-password"
@@ -196,40 +155,62 @@ $old = $old ?? [];
                                     : '' ?>"
                             >
 
-                            <?php if (
-                                isset($errors['password_confirmation'])
-                            ): ?>
-                                <p class="form-error">
-                                    <?= htmlspecialchars(
-                                        $errors['password_confirmation'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>
-                                </p>
-                            <?php endif; ?>
+                            <button type="button" class="password-toggle" data-password-toggle aria-controls="password_confirmation" aria-pressed="false" hidden><span data-password-toggle-label>Show</span><span class="visually-hidden"> password</span></button>
                         </div>
+
+                        <p class="password-hint" id="password-match-hint" data-password-hint="match" hidden></p>
+
+                        <?php if (
+                            isset($errors['password_confirmation'])
+                        ): ?>
+                            <p class="form-error">
+                                <?= htmlspecialchars(
+                                    $errors['password_confirmation'],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
+                            </p>
+                        <?php endif; ?>
                     </div>
-
-                    <button type="submit" class="auth-submit">
-                        Create Account
-                    </button>
-                </form>
-
-                <div class="auth-divider">
-                    <span>Already registered?</span>
                 </div>
 
-                <p class="auth-switch">
-                    Already have an account?
-                    <a href="/login">Sign in</a>
-                </p>
+                <button type="submit" class="auth-submit">
+                    Create Account
+                </button>
+            </form>
 
-                <a href="/" class="auth-home-link">
-                    Return to homepage
-                </a>
-            </section>
-        </div>
-    </section>
+            <div class="auth-divider">
+                <span>Already registered?</span>
+            </div>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="/login">Sign in</a>
+            </p>
+
+            <a href="/" class="auth-home-link">
+                Return to homepage
+            </a>
+        </section>
+
+        <?php
+        $authPanel = [
+            'title' => 'Free, and takes a minute.',
+            'lead' => 'Make an account to keep everything you build.',
+            'points' => [
+                'Save as many teams as you want',
+                'Share teams with a link, and collect likes',
+                'Follow trainers and bookmark their teams',
+            ],
+            'showcase' => true,
+        ];
+
+        require __DIR__ . '/_panel.php';
+        ?>
+    </div>
 </main>
 
-<?php require dirname(__DIR__) . '/layouts/footer.php'; ?>
+<?php
+$pageScripts = ['/js/password-field.js'];
+require dirname(__DIR__) . '/layouts/footer.php';
+?>

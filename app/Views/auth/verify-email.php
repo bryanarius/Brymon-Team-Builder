@@ -11,83 +11,68 @@ $status = $status ?? 'invalid';
 
 
 <main class="auth-page" id="main-content">
-    <div class="auth-background-glow auth-background-glow--left"></div>
-    <div class="auth-background-glow auth-background-glow--right"></div>
+    <div class="container auth-layout">
+        <section class="auth-card" aria-labelledby="auth-title">
+            <div class="auth-card-header">
+                <span class="auth-card-badge">TRAINER ACCESS</span>
 
-    <section class="auth-container">
-        <div class="auth-brand">
-            <a href="/" class="auth-logo" aria-label="Brymon home">
-                <img
-                    src="/images/logo/brymon-stacked.png"
-                    alt="Brymon"
-                    class="auth-logo-image auth-logo-image--stacked"
-                >
+                <h1 id="auth-title">
+                    <?= $status === 'expired'
+                        ? 'Link Expired'
+                        : 'Link Invalid' ?>
+                </h1>
+
+                <p>
+                    <?php if ($status === 'expired'): ?>
+                        This verification link has expired.
+                    <?php else: ?>
+                        This verification link is invalid or has
+                        already been used.
+                    <?php endif; ?>
+                </p>
+            </div>
+
+            <div class="auth-alert" role="alert">
+                <?php if ($status === 'expired'): ?>
+                    This link has expired, but you can request a new
+                    one below.
+                <?php else: ?>
+                    If you already verified your email, you can sign
+                    in below. Otherwise, request a new link.
+                <?php endif; ?>
+            </div>
+
+            <a href="/resend-verification" class="auth-submit" style="display:block; text-align:center; text-decoration:none;">
+                Get a New Link
             </a>
 
-            <span class="auth-eyebrow">BUILD • STRATEGIZE • BATTLE</span>
+            <a href="/login" class="auth-home-link">
+                Go to Sign In
+            </a>
 
-            <h1>Email Verification</h1>
+            <div class="auth-divider">
+                <span>New trainer?</span>
+            </div>
 
-            <p>
-                Confirming your email address keeps your Brymon account
-                secure.
+            <p class="auth-switch">
+                Don’t have an account?
+                <a href="/register">Create one</a>
             </p>
-        </div>
 
-        <div class="auth-card-wrapper">
-            <section class="auth-card">
-                <div class="auth-card-header">
-                    <span class="auth-card-badge">TRAINER ACCESS</span>
+            <a href="/" class="auth-home-link">
+                Return to homepage
+            </a>
+        </section>
 
-                    <h2>
-                        <?= $status === 'expired'
-                            ? 'Link Expired'
-                            : 'Link Invalid' ?>
-                    </h2>
+        <?php
+        $authPanel = [
+            'title' => 'Email verification',
+            'lead' => 'Confirming your email address keeps your Brymon account secure.',
+        ];
 
-                    <p>
-                        <?php if ($status === 'expired'): ?>
-                            This verification link has expired.
-                        <?php else: ?>
-                            This verification link is invalid or has
-                            already been used.
-                        <?php endif; ?>
-                    </p>
-                </div>
-
-                <div class="auth-alert" role="alert">
-                    <?php if ($status === 'expired'): ?>
-                        This link has expired, but you can request a new
-                        one below.
-                    <?php else: ?>
-                        If you already verified your email, you can sign
-                        in below. Otherwise, request a new link.
-                    <?php endif; ?>
-                </div>
-
-                <a href="/resend-verification" class="auth-submit" style="display:block; text-align:center; text-decoration:none;">
-                    Get a New Link
-                </a>
-
-                <a href="/login" class="auth-home-link">
-                    Go to Sign In
-                </a>
-
-                <div class="auth-divider">
-                    <span>New trainer?</span>
-                </div>
-
-                <p class="auth-switch">
-                    Don’t have an account?
-                    <a href="/register">Create one</a>
-                </p>
-
-                <a href="/" class="auth-home-link">
-                    Return to homepage
-                </a>
-            </section>
-        </div>
-    </section>
+        require __DIR__ . '/_panel.php';
+        ?>
+    </div>
 </main>
 
 <?php require dirname(__DIR__) . '/layouts/footer.php'; ?>
