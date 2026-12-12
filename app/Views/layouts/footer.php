@@ -48,6 +48,7 @@
 </footer>
 <script src="/js/toast.js" defer></script>
 <script src="/js/navigation.js" defer></script>
+<script src="/js/reveal.js" defer></script>
 <script src="/js/form-submit.js" defer></script>
 <script src="/js/combobox.js"></script>
 <script src="/js/pokemon-forms.js"></script>

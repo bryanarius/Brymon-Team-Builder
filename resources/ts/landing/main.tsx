@@ -55,7 +55,6 @@ if (meta) {
   );
 }
 
-revealOnScroll();
 
 function readMeta(): HeroMeta | null {
   const element = document.getElementById("landing-hero-data");
@@ -66,33 +65,4 @@ function readMeta(): HeroMeta | null {
     console.error("Couldn't read the hero data:", error);
     return null;
   }
-}
-
-/**
- * Fades PHP-rendered [data-reveal] blocks in as they scroll into view. The
- * hiding CSS only applies once this runs (html.landing-reveal), so without
- * JavaScript everything is simply visible.
- */
-function revealOnScroll() {
-  const blocks = document.querySelectorAll("[data-reveal]");
-
-  if (blocks.length === 0 || !("IntersectionObserver" in window)) {
-    return;
-  }
-
-  document.documentElement.classList.add("landing-reveal");
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-revealed");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.25 },
-  );
-
-  blocks.forEach((block) => observer.observe(block));
 }
