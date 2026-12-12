@@ -151,19 +151,6 @@ final class Notification
         return (int) $statement->fetchColumn();
     }
 
-    public function lastSeenAt(int $userId): ?string
-    {
-        $statement = $this->database->prepare(
-            'SELECT notifications_seen_at FROM users WHERE id = :user_id'
-        );
-
-        $statement->execute(['user_id' => $userId]);
-
-        $seenAt = $statement->fetchColumn();
-
-        return $seenAt === false ? null : (string) $seenAt;
-    }
-
     /**
      * Marks everything up to $createdAt as seen: the newest notification
      * the trainer was shown, not "now", so one that arrives while the page

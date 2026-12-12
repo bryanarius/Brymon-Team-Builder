@@ -6,7 +6,6 @@ namespace App\Models;
 
 use PDO;
 use PDOException;
-use Throwable;
 
 final class User extends Model
 {

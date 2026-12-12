@@ -136,7 +136,10 @@ final class NotificationTest extends TestCase
         // e.g. an older tab, showing older notifications, loads later.
         $notifications->markSeenUpTo($this->meId, '2026-02-01 00:00:00');
 
-        $this->assertSame('2026-03-01 00:00:00', $notifications->lastSeenAt($this->meId));
+        $statement = $this->db->prepare('SELECT notifications_seen_at FROM users WHERE id = :id');
+        $statement->execute(['id' => $this->meId]);
+
+        $this->assertSame('2026-03-01 00:00:00', $statement->fetchColumn());
     }
 
     public function testUnreadCountStopsAtTheMaximum(): void
