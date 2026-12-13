@@ -189,11 +189,12 @@ function renderTeamCardTypesInOneRow(list, summary) {
   }
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
-  const lists = document.querySelectorAll("[data-team-card-types]");
+// One type index per page view, shared by every call below.
+let pageTypeIndex = null;
 
-  if (lists.length === 0) {
-    return;
+function loadPageTypeIndex() {
+  if (pageTypeIndex) {
+    return pageTypeIndex;
   }
 
   let storage;
@@ -204,20 +205,46 @@ document.addEventListener("DOMContentLoaded", async () => {
     storage = { getItem: () => null, setItem() {} };
   }
 
+  pageTypeIndex = loadTypeIndex(
+    storage,
+    async (url) => {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`PokéAPI ${response.status} for ${url}`);
+      }
+
+      return response.json();
+    },
+    Date.now(),
+  ).catch((error) => {
+    // Let a later call try again.
+    pageTypeIndex = null;
+    throw error;
+  });
+
+  return pageTypeIndex;
+}
+
+/**
+ * Fills in the type chips of every card under root that doesn't have them
+ * yet: on page load, and for cards added later (dashboard-rows.js).
+ */
+async function renderTeamCardTypesIn(root) {
+  const lists = [...root.querySelectorAll("[data-team-card-types]")].filter(
+    (list) => !list.dataset.teamCardTypesRendered,
+  );
+
+  if (lists.length === 0) {
+    return;
+  }
+
+  lists.forEach((list) => {
+    list.dataset.teamCardTypesRendered = "1";
+  });
+
   try {
-    const typeIndex = await loadTypeIndex(
-      storage,
-      async (url) => {
-        const response = await fetch(url);
-
-        if (!response.ok) {
-          throw new Error(`PokéAPI ${response.status} for ${url}`);
-        }
-
-        return response.json();
-      },
-      Date.now(),
-    );
+    const typeIndex = await loadPageTypeIndex();
 
     lists.forEach((list) => {
       renderTeamCardTypesInOneRow(
@@ -229,4 +256,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     // The chips are extra: without them the cards still work.
     console.warn("Team card types unavailable:", error);
   }
+}
+
+if (typeof window !== "undefined") {
+  window.BrymonTeamCardTypes = { renderIn: renderTeamCardTypesIn };
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderTeamCardTypesIn(document);
 });

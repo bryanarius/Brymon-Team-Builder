@@ -88,6 +88,7 @@ $router->post('/account/password', [AccountController::class, 'updatePassword'])
 */
 
 $router->get('/dashboard', [DashboardController::class, 'index']);
+$router->get('/dashboard/sections/{section}', [DashboardController::class, 'more']);
 $router->get('/notifications', [NotificationController::class, 'index']);
 
 /*
