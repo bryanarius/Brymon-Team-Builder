@@ -117,6 +117,43 @@ final class DashboardFeedTest extends TestCase
         );
     }
 
+    public function testPagesCoverEveryTeamOnceEvenWhenTheyTie(): void
+    {
+        (new Follow())->follow($this->userBId, $this->userAId);
+
+        $created = [];
+
+        for ($i = 0; $i < 5; $i++) {
+            $created[] = $this->createTeam($this->userAId, "Tied {$i}", true);
+        }
+
+        // Same likes (none) and same timestamps: only the id can order them.
+        $this->db->exec(
+            "UPDATE teams SET created_at = '2026-01-01', updated_at = '2026-01-01'"
+        );
+
+        $teams = new Team();
+        $feeds = [
+            'popular' => fn (int $offset): array => $teams->findPopularPublic(2, $offset),
+            'recent' => fn (int $offset): array => $teams->findRecentPublic(2, $offset),
+            'following' => fn (int $offset): array =>
+                $teams->findPublicFromFollowedBy($this->userBId, 2, $offset),
+        ];
+
+        foreach ($feeds as $feed => $page) {
+            $ids = array_merge(
+                array_column($page(0), 'id'),
+                array_column($page(2), 'id'),
+                array_column($page(4), 'id')
+            );
+
+            sort($ids);
+
+            $this->assertSame($created, array_map('intval', $ids), $feed);
+            $this->assertSame([], $page(6), "{$feed}: nothing past the end");
+        }
+    }
+
     private function createUser(string $username, string $email): int
     {
         $statement = $this->db->prepare(

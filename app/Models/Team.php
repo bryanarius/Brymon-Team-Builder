@@ -170,7 +170,13 @@ final class Team
         );
     }
 
-    public function findPopularPublic(int $limit): array
+    /**
+     * Public teams, most liked first. $offset skips that many, for loading
+     * more on the dashboard.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function findPopularPublic(int $limit, int $offset = 0): array
     {
         $statement = $this->database->prepare(
             '
@@ -201,11 +207,14 @@ final class Team
             WHERE teams.is_public = TRUE
             GROUP BY teams.id, users.username, users.display_name,
                 users.avatar_pokemon_id
-            ORDER BY like_count DESC, teams.updated_at DESC
-            LIMIT ' . (int) $limit . '
+            -- id breaks ties, so pages never repeat or skip a team.
+            ORDER BY like_count DESC, teams.updated_at DESC, teams.id DESC
+            LIMIT :limit OFFSET :offset
             '
         );
 
+        $statement->bindValue('limit', max(0, $limit), PDO::PARAM_INT);
+        $statement->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
         $statement->execute();
 
         return $this->attachPokemon(
@@ -213,7 +222,12 @@ final class Team
         );
     }
 
-    public function findRecentPublic(int $limit): array
+    /**
+     * Public teams, newest first. $offset skips that many.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function findRecentPublic(int $limit, int $offset = 0): array
     {
         $statement = $this->database->prepare(
             '
@@ -245,10 +259,12 @@ final class Team
             GROUP BY teams.id, users.username, users.display_name,
                 users.avatar_pokemon_id
             ORDER BY teams.created_at DESC, teams.id DESC
-            LIMIT ' . (int) $limit . '
+            LIMIT :limit OFFSET :offset
             '
         );
 
+        $statement->bindValue('limit', max(0, $limit), PDO::PARAM_INT);
+        $statement->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
         $statement->execute();
 
         return $this->attachPokemon(
@@ -256,7 +272,13 @@ final class Team
         );
     }
 
-    public function findPublicFromFollowedBy(int $userId, int $limit): array
+    /**
+     * Public teams by trainers $userId follows, newest first. $offset skips
+     * that many.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function findPublicFromFollowedBy(int $userId, int $limit, int $offset = 0): array
     {
         $statement = $this->database->prepare(
             '
@@ -293,13 +315,14 @@ final class Team
             GROUP BY teams.id, users.username, users.display_name,
                 users.avatar_pokemon_id
             ORDER BY teams.created_at DESC, teams.id DESC
-            LIMIT ' . (int) $limit . '
+            LIMIT :limit OFFSET :offset
             '
         );
 
-        $statement->execute([
-            'user_id' => $userId,
-        ]);
+        $statement->bindValue('user_id', $userId, PDO::PARAM_INT);
+        $statement->bindValue('limit', max(0, $limit), PDO::PARAM_INT);
+        $statement->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
+        $statement->execute();
 
         return $this->attachPokemon(
             $statement->fetchAll(PDO::FETCH_ASSOC)
