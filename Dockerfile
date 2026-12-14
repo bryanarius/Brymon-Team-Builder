@@ -28,7 +28,10 @@ RUN npm run build
 # Keep this on the same PHP version as local development. Production on 8.3
 # with 8.5 locally once let a query pass every test and fail only in
 # production (PDO's SQL parsing changed in 8.4).
-FROM php:8.5-cli
+#
+# Apache with PHP built in (mod_php), not `php -S`: the built-in server
+# handles one request at a time. Config lives in docker/apache.conf.
+FROM php:8.5-apache
 
 # Install PostgreSQL PDO driver
 RUN apt-get update \
@@ -36,12 +39,24 @@ RUN apt-get update \
     && docker-php-ext-install pdo_pgsql \
     && rm -rf /var/lib/apt/lists/*
 
+# Our site replaces the image's default one on port 80. ports.conf is
+# emptied because docker/apache.conf sets the port from $PORT.
+RUN a2enmod rewrite headers \
+    && a2dissite 000-default \
+    && echo "" > /etc/apache2/ports.conf
+
+COPY docker/apache.conf /etc/apache2/sites-enabled/brymon.conf
+COPY docker/php.ini /usr/local/etc/php/conf.d/zz-brymon.ini
+
 WORKDIR /app
 
 COPY . .
 COPY --from=composer /app/vendor ./vendor
 COPY --from=assets /app/public/build ./public/build
 
+# Render sets PORT; 10000 is its default.
+ENV PORT=10000
 EXPOSE 10000
 
-CMD ["sh", "-c", "php -S 0.0.0.0:${PORT:-10000} -t public"]
+# The image's default command already runs Apache in the foreground:
+# apache2-foreground.
