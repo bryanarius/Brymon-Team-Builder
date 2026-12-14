@@ -36,7 +36,7 @@ npx playwright test --headed      # run E2E with a visible browser
 ```
 
 - PHPUnit bootstraps via `tests/bootstrap.php`, which loads env vars from `.env.testing` (not `.env`). Integration tests (`tests/Integration`) hit a **real PostgreSQL database** — create a separate `brymon_test` database and configure `.env.testing` before running them; each test truncates `team_pokemon`, `teams`, `users` in `setUp`/`tearDown`.
-- Playwright expects the dev server already running at `http://localhost:8000` (see `playwright.config.js`) — start `php -S localhost:8000 -t public` first.
+- Playwright expects the dev server already running at `http://localhost:8000` (see `playwright.config.js`; `BASE_URL` overrides it) — start `php -S localhost:8000 -t public` first. It needs `docs/database/seed-demo.sql` and `docs/database/seed-e2e.sql` (the `e2e@example.com` account) applied.
 
 ## Architecture
 

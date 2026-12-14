@@ -4,7 +4,9 @@ module.exports = defineConfig({
   testDir: "./tests/E2E",
 
   use: {
-    baseURL: "http://localhost:8000",
+    // BASE_URL runs the suite against another server, e.g. one using a
+    // freshly built database.
+    baseURL: process.env.BASE_URL ?? "http://localhost:8000",
     browserName: "chromium",
     headless: true,
   },

@@ -6,7 +6,7 @@ A full-stack Pokémon team builder: build, analyze, save, and share competitive 
 
 Built from scratch with a **custom PHP MVC framework** (no Laravel), **PostgreSQL**, **vanilla JavaScript**, and **React + TypeScript** islands.
 
-**Live:** [brymonteambuilder.com](https://brymonteambuilder.com) · **Demo:** [1-minute video](https://github.com/user-attachments/assets/6bce48f9-8589-4ed3-afce-d1942e8dfa35)
+**Live:** [brymonteambuilder.com](https://brymonteambuilder.com) · **Demo:** [1-minute video](https://github.com/user-attachments/assets/6bce48f9-8589-4ed3-afce-d1942e8dfa35) · **Status:** complete, in maintenance
 
 [![Brymon demo video: building a team from a Showdown paste, team analysis, the damage calculator, meta stats, the Pokédex, and trainer search](docs/demo/brymon-demo-poster.png)](https://github.com/user-attachments/assets/6bce48f9-8589-4ed3-afce-d1942e8dfa35)
 
@@ -113,13 +113,303 @@ The form comes first on a phone. Passwords have Show / Hide, and sign up checks 
 
 ## Highlights
 
-- **Custom PHP MVC, no framework.** Routing, controllers, sessions, authentication, validation, and CSRF protection are written by hand, to learn what frameworks normally hide.
-- **PostgreSQL** accessed through PDO prepared statements, with transactions for multi-step writes, access to each user's data enforced in the query itself, and hand-written migrations.
-- **React + TypeScript islands.** The damage calculator and team analysis were moved to React one page at a time, without a rewrite. They use `useReducer` with typed actions, split React Context, and custom hooks, built with Vite. The landing page is an island too, animated with Motion (scroll-triggered, and still when "reduce motion" is on).
-- **Security:** email verification, password reset with hashed expiring tokens, idle and absolute session timeouts, CSRF on every state-changing request, and rate limiting with spam checks on public forms.
-- **Tested at four levels:** PHPUnit (unit and PostgreSQL integration), Vitest with React Testing Library, Node's test runner, and Playwright end-to-end. Bugs reported by players become regression tests.
+- **Custom PHP MVC, no framework.** Routing, controllers, sessions, authentication, validation, and CSRF protection are written by hand, to learn what frameworks normally hide, and unit-tested.
+- **PostgreSQL** through PDO prepared statements: transactions for multi-step writes, access to each user's data enforced in the query itself, and hand-written migrations that CI rebuilds from nothing on every push.
+- **React + TypeScript islands.** The damage calculator, team analysis, and landing page were moved to React one page at a time, without a rewrite: `useReducer` with typed actions, split Context, custom hooks, and Motion animations that respect "reduce motion".
+- **Security:** email verification, hashed expiring tokens, idle and absolute session timeouts, `HttpOnly` / `Secure` / `SameSite` session cookies, CSRF on every state-changing request, database-backed rate limiting on sign-in and every form that sends email, and security headers.
+- **Tested at four levels, on every push:** PHPUnit (unit and PostgreSQL integration), Vitest with React Testing Library, Node's test runner, and Playwright end-to-end. Bugs players reported became regression tests.
 - **Real integrations:** PokéAPI (REST and GraphQL), Smogon usage stats cached on the server, `@smogon/calc` (the engine behind Showdown's calculator), and Showdown team import/export.
-- **Built from player feedback:** regional forms, Mega Evolutions, the coverage chart, meta stats, and the calculator were all requested by players, and players can report bugs or suggest features from any page.
+
+---
+
+## Features
+
+- **Team Builder:** up to six Pokémon with regional forms, Mega Evolutions, abilities, items, natures, moves, EVs, and IVs, a live defensive coverage chart, and one-click "Popular Sets" from Smogon data.
+- **Team Analysis:** shared weaknesses, immunities, move coverage, role balance, and an 18-type defensive chart.
+- **Damage Calculator:** damage ranges and KO chances that match Showdown's, with weather, terrain, screens, boosts, and Tera types. Load any Pokémon from your saved teams.
+- **Meta Usage Stats:** the 100 most-used Pokémon in nine formats, from OU to VGC, with their common moves, items, spreads, and teammates.
+- **Pokédex:** search and filter every Pokémon by type, generation, region, and role.
+- **Showdown Import/Export:** reads nicknames, gender markers, alternate and cosmetic forms, and Hidden Power types. Moves a Pokémon can't learn are left out and named. A failed import says what it couldn't read and can be reported in one click.
+- **Social:** public and private teams with share links, likes and bookmarks from team cards, follows, follower lists, trainer profiles, and a dashboard whose sections scroll sideways and load more as you go.
+- **Find Trainers:** results as you type, plus recent searches.
+- **Notifications:** new followers and likes on your teams, with an unread badge.
+- **Feedback:** bug reports and suggestions from every page, open to guests.
+
+<details>
+<summary><strong>Full feature list</strong></summary>
+
+### Authentication
+
+- Registration with email verification (and resending the verification email)
+- Sign-in blocked until the email is verified
+- Password reset by email
+- Show / Hide on password fields, and password hints on sign up that use the server's rules
+- Account settings: display name, bio, avatar, username, and password
+- Password hashing, session regeneration after sign-in, and idle (1 hour) and absolute (8 hour) session timeouts
+
+### Pokédex
+
+- Live search by full or partial name, with several sort orders
+- Filters by type, generation, region, role (physical or special attacker, wall, balanced, fast, powerhouse), and "has a Mega Evolution"
+- Detail panel: official artwork, base stats, abilities, flavor text, evolution chain, and Mega Evolution links
+
+### Team Builder
+
+- Regional forms (Alolan, Galarian, Hisuian, Paldean)
+- Mega Evolutions and Primal Reversions, with the Mega Stone equipped automatically
+- Team names, notes, and nicknames
+- Searchable held item and move selectors
+- Nature selection with stat-effect hints
+- EVs and IVs, base stats, and a live team summary
+- A defensive coverage chart that accounts for abilities
+- Popular Sets: the most-used moves, items, abilities, and EV spreads for the selected Pokémon in a chosen format
+
+### Team Management and Analysis
+
+- Create, view, edit, delete, search, and sort saved teams
+- Shared weaknesses, immunities, type distribution, move coverage, resistance suggestions, and role balance
+
+### Meta Usage Stats
+
+- Formats: OU, Ubers, UU, RU, NU, PU, National Dex, Doubles OU, and VGC, each explained in plain language
+- Per-Pokémon breakdown: moves, items, abilities, EV spreads, Tera types, and teammates
+- Search and shareable URLs (`?format=gen9ou&pokemon=Kingambit`)
+
+### Damage Calculator
+
+- Attacker and defender: species, level, ability, item, nature, Tera type, status, EVs, IVs, and stat boosts
+- Battle conditions: singles or doubles, weather, terrain, Reflect, Light Screen, Aurora Veil, and critical hits
+- Swap attacker and defender, or open a Pokémon straight from its saved team page
+
+### Social
+
+- Public and private teams, with read-only share pages (`/p/{id}`)
+- Likes, bookmarks, following, and trainer profiles (`/u/{username}`)
+- Followers and following lists, with Follow / Follow back on every row
+- Dashboard: teams from trainers you follow, your bookmarks, popular teams, and recent teams, each a sideways row that loads 24 more as you reach its end
+- Trainer search (`/trainers`): results update as you type and still work without JavaScript; recent searches are saved per trainer, with remove and clear all
+- Notifications (`/notifications`): new followers and team likes, with unread ones marked until you open the page
+
+### Feedback
+
+- Bug reports (what happened, what you expected, pasted text) and feature suggestions
+- Saved to PostgreSQL and emailed to the maintainer
+- Protected by CSRF, a hidden spam field, a per-session limit, and a pause on emails during a flood of reports
+
+</details>
+
+---
+
+## Architecture
+
+```text
+Browser ──► public/index.php ──► Router ──► Controller ──► Model ──► PostgreSQL
+                                                │
+                                                └──► View (PHP template)
+
+Browser JavaScript and React islands ──► PokéAPI
+```
+
+Every request goes through one front controller, which loads the environment, sets up the session cookie, and lets the hand-written `Router` dispatch to a controller. Models query PostgreSQL directly with prepared statements: there is no ORM. Team-building rules live in one place, `Validator::pokemonTeam`.
+
+PHP renders every page. On the React pages, React renders into a single mount element, with data passed from PHP as embedded JSON. `app/Core/Vite.php` prints the bundle's script tags from Vite's manifest.
+
+In production the app runs in Docker on Render, served by Apache with PHP, behind Cloudflare.
+
+<details>
+<summary><strong>MVC diagram, database design, and project structure</strong></summary>
+
+### MVC Architecture
+
+![Brymon MVC Architecture](docs/architecture/brymon-mvc.drawio.png)
+
+### Database Design
+
+Planned as an entity-relationship diagram before the persistence layer was written.
+
+![Brymon ERD](docs/architecture/brymon-erd.png)
+
+### Project Structure
+
+```text
+app/
+  Controllers/     # Page, Auth, Account, Team, Profile, Dashboard, UsageStats, Feedback,
+                   # Notification, Trainer, RecentSearch
+  Core/            # Router, Auth, Csrf, Validator, RateLimiter, ClientIp, Database,
+                   # Mailer, Config, Vite, UsageStats, PokemonName, RelativeTime
+  Models/          # Team, User, Follow, TeamLike, TeamBookmark, Feedback,
+                   # Notification, RecentSearch
+  Views/           # templates grouped by feature, plus shared layouts
+docker/            # Apache and PHP settings for the production image
+docs/database/     # starting schema, migrations, and seed data
+public/
+  css/             # stylesheets for each feature, plus design tokens
+  js/              # vanilla JavaScript, one file per feature area
+  index.php        # front controller
+resources/ts/
+  calc/            # damage calculator island (reducer, context, panels)
+  analysis/        # team analysis island (calculations, hook, panel)
+  landing/         # landing page island (hero, Showdown demo, feature visuals)
+  components/      # shared React components
+routes/web.php
+scripts/           # create-database-schema.sh
+tests/
+  Unit/  Integration/  TS/  JS/  E2E/
+```
+
+</details>
+
+---
+
+## Key Engineering Decisions
+
+- **A hand-written framework instead of Laravel.** The point was to understand routing, sessions, and CSRF by building them. The cost is that every one of them is mine to secure, so the router, CSRF tokens, and session timeouts have their own unit tests, including the exact timeout boundaries.
+- **Ownership checked in SQL, not in PHP.** Team queries take the user id (`findByIdAndUserId`), so a missing check returns nothing instead of someone else's team. Integration tests try to read and delete other users' teams.
+- **React islands instead of a rewrite.** React went only where a page holds a lot of state (the calculator, team analysis, the animated landing page), one page at a time, with PHP still rendering everything else. Small scripts stayed vanilla JavaScript.
+- **Usage stats trimmed and cached on the server.** Smogon's file for a format is about 3 MB; the server keeps the top 100 Pokémon, caches them for a day, and serves the stale copy if the source is down. The home page reads only the cache, so it never waits on the download; if the cache is empty, the browser asks for the top six (10 KB instead of 178 KB).
+- **Rate limits in the database, not the session.** An attacker controls their own cookies, so a session-based limit can be skipped by not sending one back. Attempts are counted in PostgreSQL under SHA-256 hashes of the email or IP, so the table never stores either.
+- **Apache instead of PHP's built-in server.** Production first ran `php -S`, which handles one request at a time: while one page waited on a slow download, everyone else waited too (0.53 s for a page in a test, against 0.004 s on Apache). Verified in Docker before deploying.
+- **The schema rebuilt from migrations in CI.** A script builds the database from the starting schema plus every migration, and CI runs PHPUnit on a fresh PostgreSQL 17 built that way, so a broken migration fails the build instead of the next person's setup.
+- **Offset pagination with a stable order.** The dashboard loads more teams with `LIMIT`/`OFFSET`, ordered with the team id as a final tiebreaker so pages never repeat or skip a team that ties on likes. Keyset pagination would avoid shifting when likes change mid-scroll, but is awkward for "most liked" ordering; the page also drops any duplicate card.
+
+---
+
+## Security
+
+| Concern | How it's handled |
+| --- | --- |
+| Passwords | `password_hash` / `password_verify`; a wrong email takes as long as a wrong password, so timing doesn't reveal which emails have accounts |
+| Sessions | `HttpOnly`, `Secure` (production), and `SameSite=Lax` cookie; strict mode (no planted session ids); new session id at sign-in; 1-hour idle and 8-hour absolute timeouts |
+| CSRF | Per-session token on every state-changing request: a form field, or the `X-CSRF-Token` header for JSON endpoints |
+| Brute force and email abuse | 5 failed sign-ins per account per 15 minutes (100 per IP); 3 reset or verification emails per address per hour (10 per IP); 5 new accounts per IP per hour |
+| Account discovery | Password reset and resend verification look the same whether or not the account exists, even past their limits |
+| Authorization | Team reads and writes are scoped to the owner in the SQL itself |
+| Input | Server-side validation of every team field (slots, EVs, IVs, and the text of abilities, items, moves, natures, and nicknames); prepared statements only |
+| Output | Templates escape with `htmlspecialchars`; embedded JSON uses `JSON_HEX_TAG` so data can't close its `<script>` tag |
+| Headers | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`; PHP and Apache versions hidden |
+| Tokens | Verification and reset tokens are random, stored only as hashes, and expire (24 hours and 1 hour) |
+
+---
+
+## Tech Stack
+
+| Layer      | Technology                                                           |
+| ---------- | -------------------------------------------------------------------- |
+| Backend    | PHP 8.5, custom MVC, PDO                                             |
+| Database   | PostgreSQL                                                           |
+| Frontend   | HTML, CSS, vanilla JavaScript, React, TypeScript, Motion, Vite       |
+| APIs       | PokéAPI (REST + GraphQL), Smogon usage stats, `@smogon/calc`, Resend |
+| Testing    | PHPUnit, Vitest, React Testing Library, Node test runner, Playwright |
+| CI / CD    | GitHub Actions; Docker (Apache + PHP) on Render, behind Cloudflare   |
+| Design     | Figma                                                                |
+
+---
+
+## Run It Locally
+
+You'll need PHP 8.4 or newer (production uses 8.5) with `pdo_pgsql`, Composer, PostgreSQL, Node.js 22, and npm.
+
+```bash
+git clone https://github.com/bryanarius/Brymon-Team-Builder.git
+cd Brymon-Team-Builder
+
+composer install
+npm install
+npm run build          # compiles the React + TypeScript islands
+
+cp .env.example .env   # then add your PostgreSQL and Resend settings
+```
+
+Create an empty PostgreSQL database and build the schema: the starting tables in `docs/database/brymon-erd.sql`, then every migration in `docs/database/migrations/` in order. A script does both (it connects with psql's usual `PGHOST`, `PGUSER`, `PGPASSWORD` settings):
+
+```bash
+createdb brymon
+scripts/create-database-schema.sh brymon
+
+# Optional: 12 demo trainers with 29 teams (all sign in with DemoPass123!)
+psql -d brymon -f docs/database/seed-demo.sql
+```
+
+Then start the server:
+
+```bash
+php -S localhost:8000 -t public
+```
+
+<details>
+<summary><strong>Environment variables</strong></summary>
+
+```env
+APP_ENV=development
+APP_URL=http://localhost:8000
+
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=brymon
+DB_USER=your_username
+DB_PASSWORD=your_password
+
+RESEND_API_KEY=your_resend_api_key
+MAIL_FROM=noreply@yourdomain.com
+FEEDBACK_EMAIL=you@example.com
+```
+
+- `APP_ENV` other than `production` sends the session cookie without `Secure`, since local development is plain HTTP.
+- `APP_URL` builds the links in verification and password reset emails.
+- `RESEND_API_KEY` and `MAIL_FROM` send email through [Resend](https://resend.com). `MAIL_FROM`'s domain must be verified in Resend.
+- `FEEDBACK_EMAIL` receives bug reports and suggestions. Leave it empty to only save them to the database.
+- For React development with instant reloads, run `npm run dev` and set `VITE_DEV_SERVER=http://localhost:5173`.
+
+</details>
+
+---
+
+## Testing
+
+```bash
+./vendor/bin/phpunit   # unit tests, plus integration tests against a real PostgreSQL database
+npm test               # all the JavaScript tests: both commands below
+npm run test:ts        # Vitest + React Testing Library
+npm run test:js        # Node test runner for the vanilla JavaScript
+npx playwright test    # end-to-end tests (start the PHP server first)
+```
+
+**PHPUnit** uses a separate `brymon_test` database, configured in `.env.testing`, so it never touches development or production data:
+
+```bash
+createdb brymon_test && scripts/create-database-schema.sh brymon_test
+```
+
+**Playwright** runs against the app at `http://localhost:8000` (or `BASE_URL`), using the demo trainers and an E2E account:
+
+```bash
+psql -d brymon -f docs/database/seed-demo.sql
+psql -d brymon -f docs/database/seed-e2e.sql
+```
+
+**CI:** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, build, Vitest, node:test, and PHPUnit on every push and pull request, with PHPUnit on a fresh PostgreSQL 17 built by the schema script. Playwright runs locally (see Known Limitations).
+
+What the tests cover:
+
+- **Core:** routing, CSRF tokens, session timeouts to the second, and rate limiting against the real table.
+- **Ownership:** one user can't read or delete another user's team.
+- **Validation:** every team rule, including rejected text such as markup in an item name.
+- **Accounts:** verification and reset tokens are hashed and expire; sign-in locks after repeated failures.
+- **Social:** follows, likes, and bookmarks can't be duplicated; dashboard pages never repeat or skip a team.
+- **Showdown import:** real teams that players reported broken are kept as fixtures.
+- **End to end:** building, saving, sharing, and analyzing teams, the calculator, search, notifications, and no sideways scrolling on phones.
+
+---
+
+## Known Limitations
+
+- **Playwright isn't in CI.** It needs a seeded database and a running server; the suite passes locally on a database built from scratch with the two seed files.
+- **The usage-stats cache lives on the container's disk,** so a restart or deploy empties it. The first visitor's browser refills it, and the meta page downloads it on demand.
+- **Pokémon data comes from PokéAPI in the browser.** If PokéAPI is down, the builder and Pokédex can't load species data; saved teams still open.
+- **`public/js/team-builder.js` is about 2,200 lines** of vanilla JavaScript. It's the obvious next candidate to split up or move to React.
+- **Sets don't store gender or Tera type.** The Showdown import reads gender markers but doesn't keep them.
+- **Per-IP rate limits trust Cloudflare's `CF-Connecting-IP` header.** A request sent straight to the host, skipping Cloudflare, could fake it; the per-account limits don't depend on the IP.
+- **Existing databases get new migrations by hand.** There's a script to build a new database, but no migration runner.
 
 ---
 
@@ -193,267 +483,31 @@ The visual design system: layout, typography, spacing, and component styles.
 
 ---
 
-## Features
+## Project Status
 
-- **Team Builder:** up to six Pokémon with regional forms, Mega Evolutions, abilities, items, natures, moves, EVs, and IVs, plus a live defensive coverage chart and one-click "Popular Sets" from Smogon data.
-- **Team Analysis:** shared weaknesses, immunities, move coverage, role balance, and an 18-type defensive chart.
-- **Damage Calculator:** damage ranges and KO chances that match Showdown's, with weather, terrain, screens, boosts, and Tera types. Load any Pokémon from your saved teams.
-- **Meta Usage Stats:** the 100 most-used Pokémon per format, with their common moves, items, spreads, and teammates.
-- **Pokédex:** search and filter every Pokémon by type, generation, region, and role.
-- **Showdown Import/Export:** handles nicknames, gender markers, alternate forms, cosmetic forms, and Hidden Power types. Moves a Pokémon can't learn are left out and named. A failed import says which Pokémon it couldn't find and can be reported in one click.
-- **Social:** public and private teams, shareable team pages, likes and bookmarks right from team cards, follows, follower lists, trainer profiles, and a personalized feed.
-- **Find Trainers:** search by username or display name with results as you type, plus recent searches like Instagram.
-- **Notifications:** new followers and likes on your teams, with an unread badge on the heart in the header.
-- **Feedback:** bug reports and feature suggestions from the footer of every page, open to guests.
+Brymon is complete and in maintenance: bug fixes, security updates, and keeping its Pokémon data current.
 
-<details>
-<summary><strong>Full feature list</strong></summary>
-
-### Authentication
-
-- Registration with email verification (and resending the verification email)
-- Login blocked until the email is verified
-- Password reset by email
-- Show / Hide on password fields, and password hints on sign up that use the server's rules
-- Account settings: change username and password
-- Password hashing, session regeneration after login, and idle and absolute session timeouts
-- Protected routes, CSRF protection, and secure logout
-
-### Pokémon Browser and Pokédex
-
-- Live search by full or partial name, filtered by generation and type, with several sort orders
-- Pokédex filters by type, generation, region, role (physical or special attacker, wall, balanced, fast, powerhouse), and "has a Mega Evolution"
-- Detail panel: official artwork, base stats, abilities, flavor text, evolution chain, and Mega Evolution links
-
-### Team Builder
-
-- Regional forms (Alolan, Galarian, Hisuian, Paldean)
-- Mega Evolutions and Primal Reversions, with the Mega Stone equipped automatically
-- Team names, notes, and nicknames
-- Searchable held item and move selectors
-- Nature selection with stat-effect hints
-- EVs and IVs, base stats, and a live team summary
-- A defensive coverage chart that accounts for abilities
-- Popular Sets: the most-used moves, items, abilities, and EV spreads for the selected Pokémon in a chosen format
-
-### Team Management and Analysis
-
-- Create, view, edit, delete, search, and sort saved teams
-- Shared weaknesses, immunities, type distribution, move coverage, resistance suggestions, and role balance
-
-### Meta Usage Stats
-
-- Formats: OU, Ubers, UU, RU, NU, PU, National Dex, Doubles OU, and VGC, each explained in plain language
-- Per-Pokémon breakdown: moves, items, abilities, EV spreads, Tera types, and teammates
-- Search and shareable URLs (`?format=gen9ou&pokemon=Kingambit`)
-- Data from Smogon via `pkmn.github.io`, trimmed and cached on the server for a day. The cached copy is still served if the source is down.
-
-### Damage Calculator
-
-- Attacker and defender: species, level, ability, item, nature, Tera type, status, EVs, IVs, and stat boosts
-- Battle conditions: singles or doubles, weather, terrain, Reflect, Light Screen, Aurora Veil, and critical hits
-- Swap attacker and defender, or open a Pokémon straight from its saved team page
-
-### Social
-
-- Public and private teams, with read-only share pages (`/p/{id}`)
-- Likes, following, and trainer profiles (`/u/{username}`)
-- Followers and following lists, with Follow / Follow back buttons on every row
-- Profile display name, bio, and Pokémon sprite avatar
-- Dashboard feed: followed trainers, popular teams, and recent teams
-- Trainer search (`/trainers`): results update as you type and still work without JavaScript; recent searches are saved per trainer, newest first, with remove and clear all
-- Notifications (`/notifications`): new followers and team likes, newest first, with unread ones marked until you open the page
-
-### Feedback
-
-- Bug reports (what happened, what you expected, pasted text) and feature suggestions
-- Saved to PostgreSQL and emailed to the maintainer
-- Protected by CSRF, a hidden spam field, a per-session limit, and a pause on emails during a flood of reports
-
-</details>
-
----
-
-## Architecture
-
-```text
-Browser ──► public/index.php ──► Router ──► Controller ──► Model ──► PostgreSQL
-                                                │
-                                                └──► View (PHP template)
-
-Browser JavaScript and React islands ──► PokéAPI
-```
-
-Every request goes through one front controller, which loads the environment, starts the session, and lets the hand-written `Router` dispatch to a controller. Models query PostgreSQL directly with prepared statements: there is no ORM. Team-building rules live in one place, `Validator::pokemonTeam`.
-
-PHP renders every page. On the React pages, React renders into a single mount element, with data passed from PHP as embedded JSON. `app/Core/Vite.php` prints the bundle's script tags from Vite's manifest.
-
-<details>
-<summary><strong>MVC diagram, database design, and project structure</strong></summary>
-
-### MVC Architecture
-
-![Brymon MVC Architecture](docs/architecture/brymon-mvc.drawio.png)
-
-### Database Design
-
-Planned as an entity-relationship diagram before the persistence layer was written.
-
-![Brymon ERD](docs/architecture/brymon-erd.png)
-
-### Project Structure
-
-```text
-app/
-  Controllers/     # Page, Auth, Account, Team, Profile, Dashboard, UsageStats, Feedback,
-                   # Notification, Trainer, RecentSearch
-  Core/            # Router, Auth, Csrf, Validator, Database, Mailer, Config, Vite
-  Models/          # Team, User, Follow, TeamLike, Feedback, Notification, RecentSearch
-  Views/           # templates grouped by feature, plus shared layouts
-docs/
-  database/migrations/   # hand-applied SQL migrations
-public/
-  css/             # stylesheets for each feature, plus design tokens
-  js/              # vanilla JavaScript, one file per feature area
-  index.php        # front controller
-resources/ts/
-  calc/            # damage calculator island (reducer, context, panels)
-  analysis/        # team analysis island (calculations, hook, panel)
-  landing/         # landing page island (hero, Showdown demo, feature visuals)
-  components/      # shared React components
-routes/web.php
-tests/
-  Unit/  Integration/  TS/  JS/  E2E/
-```
-
-</details>
-
----
-
-## Tech Stack
-
-| Layer      | Technology                                                           |
-| ---------- | -------------------------------------------------------------------- |
-| Backend    | PHP 8, custom MVC, PDO                                               |
-| Database   | PostgreSQL                                                           |
-| Frontend   | HTML, CSS, vanilla JavaScript, React, TypeScript, Motion, Vite       |
-| APIs       | PokéAPI (REST + GraphQL), Smogon usage stats, `@smogon/calc`, Resend |
-| Testing    | PHPUnit, Vitest, React Testing Library, Node test runner, Playwright |
-| Deployment | Docker, Render                                                       |
-| Design     | Figma                                                                |
-
----
-
-## Run It Locally
-
-You'll need PHP 8+, Composer, PostgreSQL, Node.js, and npm.
-
-```bash
-git clone https://github.com/bryanarius/brymon-team-builder.git
-cd brymon-team-builder
-
-composer install
-npm install
-npm run build          # compiles the React + TypeScript islands
-
-cp .env.example .env   # then add your PostgreSQL and Resend settings
-```
-
-Create an empty PostgreSQL database and build the schema: the starting tables in `docs/database/brymon-erd.sql`, then every migration in `docs/database/migrations/` in order. A script does both (it connects with psql's usual `PGHOST`, `PGUSER`, `PGPASSWORD` settings):
-
-```bash
-createdb brymon
-scripts/create-database-schema.sh brymon
-```
-
-Then start the server:
-
-```bash
-php -S localhost:8000 -t public
-```
-
-<details>
-<summary><strong>Environment variables</strong></summary>
-
-```env
-APP_ENV=development
-APP_URL=http://localhost:8000
-
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_NAME=brymon
-DB_USER=your_username
-DB_PASSWORD=your_password
-
-RESEND_API_KEY=your_resend_api_key
-MAIL_FROM=noreply@yourdomain.com
-FEEDBACK_EMAIL=you@example.com
-```
-
-- `APP_URL` builds the links in verification and password reset emails.
-- `RESEND_API_KEY` and `MAIL_FROM` send email through [Resend](https://resend.com). `MAIL_FROM`'s domain must be verified in Resend.
-- `FEEDBACK_EMAIL` receives bug reports and suggestions. Leave it empty to only save them to the database.
-- For React development with instant reloads, run `npm run dev` and set `VITE_DEV_SERVER=http://localhost:5173`.
-
-</details>
-
----
-
-## Testing
-
-```bash
-./vendor/bin/phpunit   # unit tests, plus integration tests against a real PostgreSQL database
-npm test               # all the JavaScript tests: both commands below
-npm run test:ts        # Vitest + React Testing Library
-npm run test:js        # Node test runner for the vanilla JavaScript
-npx playwright test    # end-to-end tests (start the PHP server first)
-```
-
-Integration tests use a separate `brymon_test` database, configured in `.env.testing`, so they never touch development or production data. Create it the same way: `createdb brymon_test && scripts/create-database-schema.sh brymon_test`.
-
-**CI:** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, build, Vitest, node:test, and PHPUnit on every push and pull request. PHPUnit runs against a fresh PostgreSQL 17 database built by the same script, which also proves the migrations still build the schema from nothing. The Playwright suite runs locally only for now: it needs a seeded database and a running server.
-
-They cover:
-
-- **Ownership:** one user can't read, edit, or delete another user's team.
-- **Accounts:** verification and reset tokens are hashed and expire.
-- **Social:** follows and likes can't be duplicated.
-- **Showdown import:** real teams that players reported broken are kept as fixtures.
-
----
-
-## Roadmap
-
-- [x] **Version 1:** custom MVC, authentication, team building, analysis, Showdown import/export, testing, deployment
-- [x] **Version 2:** email verification, password reset, Pokédex, public teams, likes, follows, profiles, feed, accessibility improvements
-- [x] **Version 2.1:** player-requested regional forms, Mega Evolutions, coverage chart, meta usage stats, damage calculator
-- [ ] **Version 3, in progress:** incremental modernization without a rewrite
-  - [x] React + TypeScript islands for the calculator and team analysis
-  - [x] Player feedback: bug reports and suggestions
-  - [x] Follower and following lists on profiles
-  - [x] Notifications for new followers and likes
-  - [x] Trainer search with recent searches
-  - [x] Bookmarks, and likes from team cards with type summaries
-  - [x] Landing page rebuilt as a React island with Motion animations
-  - [ ] Admin page for feedback
-  - [ ] Automated accessibility checks (axe)
-  - [ ] CI/CD running every test suite on each push
+- **Version 1 (Summer 2026):** custom MVC, authentication, team building, analysis, Showdown import/export, testing, deployment
+- **Version 2 (September 2026):** email verification, password reset, Pokédex, public teams, likes, follows, profiles, feed, accessibility improvements
+- **Version 2.1 (November 2026):** player-requested regional forms, Mega Evolutions, coverage chart, meta usage stats, damage calculator
+- **Version 3 (December 2026):** React + TypeScript islands, feedback, follower lists, notifications, trainer search, bookmarks, the dashboard rows, then hardening: rate limiting, cookie and header security, stricter validation, unit tests for the core, CI, and Apache in production
 
 ---
 
 ## Lessons Learned
 
-- **Frameworks make more sense after building one.** Writing the router, sessions, and CSRF protection by hand showed what Laravel is actually doing behind the scenes.
+- **Frameworks make more sense after building one.** Writing the router, sessions, and CSRF protection by hand showed what Laravel is doing behind the scenes, and what each piece has to defend against.
 - **Check access in the query, not after it.** Filtering by `user_id` in SQL means a forgotten check can't expose someone else's team.
 - **Choose state tools by how state flows.** The calculator moved from many `useState` calls to `useReducer` with split Context once several panels needed the same state.
-- **Measure before optimizing.** I tried splitting the calculator bundle with `React.lazy`, measured it, and skipped it because it only delayed the page.
+- **Measure before optimizing.** Splitting the calculator bundle with `React.lazy` only delayed the page, so I skipped it. Moving to Apache, by contrast, measurably stopped one slow request from blocking everyone.
+- **Test where production differs.** A query passed every local test on PHP 8.5 and failed in production on 8.3, where PDO parsed `\'` differently. Production now runs the same PHP version as development.
 - **Player bug reports make the best tests.** Each broken Showdown import became a fixture, so the same bug can't return unnoticed.
 
 ---
 
 ## Acknowledgements
 
-Pokémon data and artwork come from [PokéAPI](https://pokeapi.co/). Brymon is a fan-made portfolio project and is not affiliated with or endorsed by Nintendo, Game Freak, Creatures Inc., or The Pokémon Company. Pokémon and all related trademarks belong to their respective owners.
+Pokémon data and artwork come from [PokéAPI](https://pokeapi.co/); usage statistics from [Smogon](https://www.smogon.com/stats/) via pkmn.github.io; damage calculations from [`@smogon/calc`](https://github.com/smogon/damage-calc); sprites on the home page from [Pokémon Showdown](https://pokemonshowdown.com/). Brymon is a fan-made portfolio project and is not affiliated with or endorsed by Nintendo, Game Freak, Creatures Inc., or The Pokémon Company. Pokémon and all related trademarks belong to their respective owners.
 
 ## License
 
