@@ -41,4 +41,11 @@ final class PokemonNameTest extends TestCase
     {
         $this->assertSame($expected, PokemonName::display($name));
     }
+
+    public function testLabelTurnsOtherResourceNamesIntoWords(): void
+    {
+        $this->assertSame('Solar Power', PokemonName::label('solar-power'));
+        $this->assertSame('Heavy Duty Boots', PokemonName::label('heavy-duty-boots'));
+        $this->assertSame('Protosynthesis', PokemonName::label('protosynthesis'));
+    }
 }

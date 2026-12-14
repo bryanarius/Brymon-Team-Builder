@@ -69,6 +69,15 @@ class PokemonName
         return $displayName . ' (' . self::capitalizeHyphenatedWords($variant) . ')';
     }
 
+    /**
+     * Any other stored PokéAPI name as words: abilities, items, moves.
+     * "solar-power" -> "Solar Power", "heavy-duty-boots" -> "Heavy Duty Boots".
+     */
+    public static function label(string $name): string
+    {
+        return self::capitalizeHyphenatedWords($name);
+    }
+
     private static function capitalizeHyphenatedWords(string $value): string
     {
         return ucwords(str_replace('-', ' ', $value));

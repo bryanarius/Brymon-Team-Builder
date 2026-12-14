@@ -118,4 +118,74 @@ final class ValidatorTest extends TestCase
             $errors
         );
     }
+
+    public function testAFullSetFromTheBuilderPasses(): void
+    {
+        $pokemon = $this->validPokemon() + [
+            'pokemon_name' => 'samurott-hisui',
+            'nickname' => 'Sharpie ✨',
+            'ability' => 'sharpness',
+            'item' => 'heavy-duty-boots',
+            'nature' => 'jolly',
+        ];
+        $pokemon['move_2'] = 'u-turn';
+        $pokemon['move_3'] = 'hidden-power-fire';
+        $pokemon['move_4'] = null;
+
+        $this->assertSame([], Validator::pokemonTeam([$pokemon]));
+    }
+
+    public function testEmptyTextFieldsMeanNotChosenYet(): void
+    {
+        $pokemon = $this->validPokemon() + [
+            'nickname' => null,
+            'ability' => '',
+            'item' => null,
+            'nature' => '',
+        ];
+
+        $this->assertSame([], Validator::pokemonTeam([$pokemon]));
+    }
+
+    /**
+     * @return array<string, array{string, mixed, string}>
+     */
+    public static function invalidTextFields(): array
+    {
+        return [
+            'ability with spaces and capitals' => ['ability', 'Solar Power', 'Invalid ability name.'],
+            'item with markup' => ['item', '<script>alert(1)</script>', 'Invalid item name.'],
+            'move with a trailing hyphen' => ['move_2', 'u-turn-', 'Invalid move name.'],
+            'move longer than the column' => ['move_1', str_repeat('a', 101), 'Invalid move name.'],
+            'Pokémon name that is a number' => ['pokemon_name', 25, 'Invalid Pokémon name.'],
+            'item sent as a list' => ['item', ['leftovers'], 'Invalid item name.'],
+            'made-up nature' => ['nature', 'sleepy', 'Unknown nature.'],
+            'nature in capitals' => ['nature', 'Jolly', 'Unknown nature.'],
+            'nickname too long' => ['nickname', str_repeat('é', 101), 'A nickname cannot be longer than 100 characters.'],
+            'nickname with a line break' => ['nickname', "Line\nbreak", 'Invalid nickname.'],
+            'nickname that is not text' => ['nickname', ['a'], 'Invalid nickname.'],
+            'nickname that is not UTF-8' => ['nickname', "\xC3\x28", 'Invalid nickname.'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('invalidTextFields')]
+    public function testInvalidTextFieldsAreRejected(string $field, mixed $value, string $message): void
+    {
+        $pokemon = $this->validPokemon();
+        $pokemon[$field] = $value;
+
+        $this->assertSame(
+            ["pokemon.0.$field" => $message],
+            Validator::pokemonTeam([$pokemon])
+        );
+    }
+
+    public function testTheLongestAllowedValuesPass(): void
+    {
+        $pokemon = $this->validPokemon();
+        $pokemon['move_1'] = str_repeat('a', 100);
+        $pokemon['nickname'] = str_repeat('é', 100);
+
+        $this->assertSame([], Validator::pokemonTeam([$pokemon]));
+    }
 }

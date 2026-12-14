@@ -292,10 +292,13 @@ $teamPokemonData = array_map(
                             Slot <?= (int) $pokemon['slot_number'] ?>
                         </p>
 
+                        <?php $ability = trim((string) ($pokemon['ability'] ?? '')); ?>
                         <p class="team-detail-ability">
                             <strong>Ability:</strong>
                             <?= htmlspecialchars(
-                                $pokemon['ability'] ?? 'Not selected',
+                                $ability !== ''
+                                    ? \App\Core\PokemonName::label($ability)
+                                    : 'Not selected',
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>

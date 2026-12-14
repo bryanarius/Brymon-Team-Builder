@@ -109,6 +109,37 @@ class Validator
         return $errors;
     }
 
+    /*
+     * Set fields stored as PokéAPI resource names ("great-tusk",
+     * "heavy-duty-boots", "u-turn"): lowercase letters and digits joined by
+     * single hyphens. The builder and the Showdown import both send this
+     * form; anything else didn't come from them. 100 is the column size.
+     */
+    private const RESOURCE_NAME_FIELDS = [
+        'pokemon_name' => 'Pokémon',
+        'ability' => 'ability',
+        'item' => 'item',
+        'move_1' => 'move',
+        'move_2' => 'move',
+        'move_3' => 'move',
+        'move_4' => 'move',
+    ];
+
+    private const RESOURCE_NAME_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
+
+    private const RESOURCE_NAME_MAX_LENGTH = 100;
+
+    private const NICKNAME_MAX_LENGTH = 100;
+
+    // The 25 natures, as PokéAPI names them.
+    private const NATURES = [
+        'adamant', 'bashful', 'bold', 'brave', 'calm',
+        'careful', 'docile', 'gentle', 'hardy', 'hasty',
+        'impish', 'jolly', 'lax', 'lonely', 'mild',
+        'modest', 'naive', 'naughty', 'quiet', 'quirky',
+        'rash', 'relaxed', 'sassy', 'serious', 'timid',
+    ];
+
     public static function pokemonTeam(array $pokemon): array
     {
         $errors = [];
@@ -207,6 +238,49 @@ class Validator
                 ) {
                     $errors["pokemon.$index.$field"] =
                         'Each IV must be between 0 and 31.';
+                }
+            }
+
+            // Text fields: empty is fine (not chosen yet); anything else must
+            // look like what the builder sends. Checked here so a bad value
+            // gets a 422 with a reason, not a database error.
+            foreach (self::RESOURCE_NAME_FIELDS as $field => $label) {
+                $value = $teamPokemon[$field] ?? null;
+
+                if ($value === null || $value === '') {
+                    continue;
+                }
+
+                if (
+                    !is_string($value)
+                    || strlen($value) > self::RESOURCE_NAME_MAX_LENGTH
+                    || preg_match(self::RESOURCE_NAME_PATTERN, $value) !== 1
+                ) {
+                    $errors["pokemon.$index.$field"] = "Invalid {$label} name.";
+                }
+            }
+
+            $nature = $teamPokemon['nature'] ?? null;
+
+            if (
+                $nature !== null
+                && $nature !== ''
+                && !in_array($nature, self::NATURES, true)
+            ) {
+                $errors["pokemon.$index.nature"] = 'Unknown nature.';
+            }
+
+            $nickname = $teamPokemon['nickname'] ?? null;
+
+            if ($nickname !== null && $nickname !== '') {
+                if (!is_string($nickname) || !mb_check_encoding($nickname, 'UTF-8')) {
+                    $errors["pokemon.$index.nickname"] = 'Invalid nickname.';
+                } elseif (mb_strlen($nickname) > self::NICKNAME_MAX_LENGTH) {
+                    $errors["pokemon.$index.nickname"] =
+                        'A nickname cannot be longer than 100 characters.';
+                } elseif (preg_match('/[\x00-\x1F\x7F]/', $nickname) === 1) {
+                    // Line breaks and other control characters.
+                    $errors["pokemon.$index.nickname"] = 'Invalid nickname.';
                 }
             }
 
