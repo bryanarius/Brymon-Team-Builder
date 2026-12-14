@@ -119,7 +119,9 @@ final class Router
             $parameters = [];
 
             foreach ($parameterNames as $index => $name) {
-                $parameters[$name] = urldecode(
+                // rawurldecode, not urldecode: in a path "+" is a plus
+                // sign. Only form data uses it for a space.
+                $parameters[$name] = rawurldecode(
                     $matches[$index] ?? ''
                 );
             }
