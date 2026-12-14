@@ -241,9 +241,21 @@ $formatDate = static function (?string $date): string {
                                         (string) ($slotPokemon['nickname'] ?? '')
                                     );
 
-                                    $label = $nickname !== ''
-                                        ? $nickname
-                                        : "Pokémon #{$pokemonApiId}";
+                                    $speciesName = trim(
+                                        (string) ($slotPokemon['pokemon_name'] ?? '')
+                                    );
+
+                                    // What a screen reader announces for
+                                    // the sprite: "Sparky (Pikachu)",
+                                    // "Pikachu", or the number if neither
+                                    // was saved.
+                                    $label = match (true) {
+                                        $nickname !== '' && $speciesName !== '' => $nickname
+                                            . ' (' . \App\Core\PokemonName::display($speciesName) . ')',
+                                        $nickname !== '' => $nickname,
+                                        $speciesName !== '' => \App\Core\PokemonName::display($speciesName),
+                                        default => "Pokémon #{$pokemonApiId}",
+                                    };
                                     ?>
 
                                     <div
