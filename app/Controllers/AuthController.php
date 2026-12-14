@@ -5,16 +5,41 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Auth;
+use App\Core\ClientIp;
 use App\Core\Config;
 use App\Core\Controller;
 use App\Core\Csrf;
 use App\Core\Mailer;
+use App\Core\RateLimiter;
 use App\Core\Validator;
 use App\Models\User;
 use Throwable;
 
 final class AuthController extends Controller
 {
+    /*
+     * Rate limits, as [attempts, window in seconds] (see RateLimiter).
+     * Per email address: stops guessing one account's password, or
+     * flooding one inbox. Per IP address: stops one machine working
+     * through many accounts. Kept loose enough for people sharing a
+     * connection (a school, an office).
+     */
+    private const LOGIN_FAILURES_PER_EMAIL = [5, 15 * 60];
+    // Loose: everyone behind one school or office network shares it.
+    private const LOGIN_FAILURES_PER_IP = [100, 15 * 60];
+    private const EMAILS_PER_ADDRESS = [3, 60 * 60];
+    private const EMAIL_REQUESTS_PER_IP = [10, 60 * 60];
+    private const ACCOUNTS_PER_IP = [5, 60 * 60];
+
+    /*
+     * Checked against the password when no account has the email, so a
+     * wrong email takes as long as a wrong password. Without it, a fast
+     * "Invalid email or password." would tell an attacker which emails
+     * have accounts. (Any valid hash works; the password is never used.)
+     */
+    private const TIMING_DUMMY_HASH =
+        '$2y$12$dP9LAtQ/M4jUZ2a4urOXKef8DBRXYK8UjwqjP6knDAsGqIv3GJ76u';
+
     public function showRegister(): void
     {
         Auth::guestOnly();
@@ -42,6 +67,32 @@ final class AuthController extends Controller
         $email = strtolower(trim($_POST['email'] ?? ''));
         $password = $_POST['password'] ?? '';
         $passwordConfirmation = $_POST['password_confirmation'] ?? '';
+
+        $rateLimiter = RateLimiter::fromConfig();
+        $clientIp = ClientIp::get();
+        $wait = $rateLimiter->secondsUntilAllowed(
+            'register-ip',
+            $clientIp,
+            ...self::ACCOUNTS_PER_IP
+        );
+
+        if ($wait > 0) {
+            http_response_code(429);
+
+            $this->view('auth/register', [
+                'pageTitle' => 'Register',
+                'errors' => [
+                    'register' => 'Too many new accounts from your connection. '
+                        . 'Please try again ' . RateLimiter::describeWait($wait) . '.',
+                ],
+                'old' => [
+                    'username' => $username,
+                    'email' => $email,
+                ],
+            ]);
+
+            return;
+        }
 
         $errors = [];
 
@@ -125,6 +176,8 @@ final class AuthController extends Controller
                     'User model failed to create an account.'
                 );
             }
+
+            $rateLimiter->hit('register-ip', $clientIp);
 
             $verificationToken = $userModel->generateEmailVerificationToken(
                 $userId
@@ -255,19 +308,38 @@ final class AuthController extends Controller
         }
 
         $user = false;
+        $rateLimiter = RateLimiter::fromConfig();
+        $clientIp = ClientIp::get();
 
-        if ($errors === []) {
+        // Checked before the password, so a locked-out account can't be
+        // guessed at all, even with the right password.
+        $wait = $errors === []
+            ? max(
+                $rateLimiter->secondsUntilAllowed('login-email', $email, ...self::LOGIN_FAILURES_PER_EMAIL),
+                $rateLimiter->secondsUntilAllowed('login-ip', $clientIp, ...self::LOGIN_FAILURES_PER_IP)
+            )
+            : 0;
+
+        if ($wait > 0) {
+            http_response_code(429);
+
+            $errors['login'] = 'Too many failed sign-in attempts. Please try again '
+                . RateLimiter::describeWait($wait)
+                . ', or reset your password.';
+        } elseif ($errors === []) {
             $userModel = new User();
             $user = $userModel->findByEmail($email);
 
-            if (
-                $user === false
-                || !password_verify(
-                    $password,
-                    $user['password_hash']
-                )
-            ) {
+            $passwordMatches = password_verify(
+                $password,
+                $user === false ? self::TIMING_DUMMY_HASH : $user['password_hash']
+            );
+
+            if ($user === false || !$passwordMatches) {
                 $errors['login'] = 'Invalid email or password.';
+
+                $rateLimiter->hit('login-email', $email);
+                $rateLimiter->hit('login-ip', $clientIp);
             } elseif ($user['email_verified_at'] === null) {
                 $errors['login'] =
                     'Please verify your email address before signing in. '
@@ -288,6 +360,9 @@ final class AuthController extends Controller
 
             return;
         }
+
+        // Signed in: earlier wrong guesses for this account no longer count.
+        $rateLimiter->clear('login-email', $email);
 
         session_regenerate_id(true);
         Csrf::regenerate();
@@ -359,6 +434,18 @@ final class AuthController extends Controller
             $errors['email'] = 'Please enter a valid email.';
         }
 
+        $rateLimiter = RateLimiter::fromConfig();
+        $wait = $errors === []
+            ? $rateLimiter->secondsUntilAllowed('email-request-ip', ClientIp::get(), ...self::EMAIL_REQUESTS_PER_IP)
+            : 0;
+
+        if ($wait > 0) {
+            http_response_code(429);
+
+            $errors['email'] = 'Too many requests from your connection. Please try again '
+                . RateLimiter::describeWait($wait) . '.';
+        }
+
         if ($errors !== []) {
             $this->view('auth/forgot-password', [
                 'pageTitle' => 'Forgot Password',
@@ -371,8 +458,19 @@ final class AuthController extends Controller
             return;
         }
 
+        // Past the per-address limit nothing is sent, but the page looks the
+        // same as when it is, so it never shows whether an account exists.
+        $addressAllowed = $rateLimiter->secondsUntilAllowed(
+            'reset-email',
+            $email,
+            ...self::EMAILS_PER_ADDRESS
+        ) === 0;
+
+        $rateLimiter->hit('email-request-ip', ClientIp::get());
+        $rateLimiter->hit('reset-email', $email);
+
         $userModel = new User();
-        $user = $userModel->findByEmail($email);
+        $user = $addressAllowed ? $userModel->findByEmail($email) : false;
 
         if ($user !== false) {
             $resetToken = $userModel->generatePasswordResetToken(
@@ -449,6 +547,18 @@ final class AuthController extends Controller
             $errors['email'] = 'Please enter a valid email.';
         }
 
+        $rateLimiter = RateLimiter::fromConfig();
+        $wait = $errors === []
+            ? $rateLimiter->secondsUntilAllowed('email-request-ip', ClientIp::get(), ...self::EMAIL_REQUESTS_PER_IP)
+            : 0;
+
+        if ($wait > 0) {
+            http_response_code(429);
+
+            $errors['email'] = 'Too many requests from your connection. Please try again '
+                . RateLimiter::describeWait($wait) . '.';
+        }
+
         if ($errors !== []) {
             $this->view('auth/resend-verification', [
                 'pageTitle' => 'Resend Verification',
@@ -461,8 +571,19 @@ final class AuthController extends Controller
             return;
         }
 
+        // As with password resets: past the per-address limit nothing is
+        // sent, and the page looks the same.
+        $addressAllowed = $rateLimiter->secondsUntilAllowed(
+            'verify-email',
+            $email,
+            ...self::EMAILS_PER_ADDRESS
+        ) === 0;
+
+        $rateLimiter->hit('email-request-ip', ClientIp::get());
+        $rateLimiter->hit('verify-email', $email);
+
         $userModel = new User();
-        $user = $userModel->findByEmail($email);
+        $user = $addressAllowed ? $userModel->findByEmail($email) : false;
 
         if ($user !== false && $user['email_verified_at'] === null) {
             $verificationToken = $userModel->generateEmailVerificationToken(

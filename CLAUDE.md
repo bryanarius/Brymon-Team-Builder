@@ -63,6 +63,7 @@ Hand-rolled infrastructure, no framework:
 - **`Csrf`** — token stored in `$_SESSION['csrf_token']`, verified with `hash_equals`. JSON endpoints check the `X-CSRF-Token` header; classic form POSTs (e.g. team delete) check `$_POST['csrf_token']`. Every state-changing POST route must validate CSRF — follow the existing pattern in `TeamController` when adding new mutating endpoints.
 - **`Validator`** — static helper methods for basic field checks (`required`, `email`, `minLength`, etc.) plus a dedicated `pokemonTeam(array $pokemon)` that encodes all team-building business rules (max 6 slots, unique slot numbers 1–6, EVs 0–252 per stat / ≤510 total, IVs 0–31, max 4 moves). This is the single source of truth for team validation rules — extend it rather than duplicating checks in controllers.
 - **`Config::get($key, $default)`** — thin wrapper over `$_ENV`.
+- **`RateLimiter`** — counts attempts per hashed key in the `rate_limit_hits` table (migration 012), sliding window; `AuthController` limits failed sign-ins (per email and per IP) and the email-sending forms. **`ClientIp`** reads Cloudflare's `CF-Connecting-IP` (behind Render's proxy `REMOTE_ADDR` is the proxy), falling back to `REMOTE_ADDR` locally.
 
 ### Controllers → Models → Views
 

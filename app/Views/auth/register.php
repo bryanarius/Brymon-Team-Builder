@@ -22,6 +22,16 @@ $old = $old ?? [];
                 <p>Create your account to begin building.</p>
             </div>
 
+            <?php if (isset($errors['register'])): ?>
+                <div class="auth-alert" role="alert">
+                    <?= htmlspecialchars(
+                        $errors['register'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>
+                </div>
+            <?php endif; ?>
+
             <form
                 method="POST"
                 action="/register"

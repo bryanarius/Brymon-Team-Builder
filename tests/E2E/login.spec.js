@@ -51,3 +51,29 @@ test("the session cookie can't be read by page scripts or sent cross-site", asyn
   expect(await page.evaluate(() => document.cookie)).not.toContain("PHPSESSID");
   // Secure is production-only (local development is plain HTTP).
 });
+
+test("after five wrong passwords, sign-in for that email pauses", async ({ page }) => {
+  // A new address each run, so the lockout never touches a real account.
+  const email = `lockout-${Date.now()}@example.com`;
+
+  const attempt = async () => {
+    await page.goto("/login");
+    await page.getByLabel("Email address").fill(email);
+    await page.getByLabel("Password").fill("not-the-password");
+
+    const [response] = await Promise.all([
+      page.waitForResponse((r) => r.url().endsWith("/login") && r.request().method() === "POST"),
+      page.getByRole("button", { name: "Sign In" }).click(),
+    ]);
+
+    return response.status();
+  };
+
+  for (let i = 0; i < 5; i++) {
+    expect(await attempt()).toBe(200);
+    await expect(page.getByRole("alert")).toContainText("Invalid email or password.");
+  }
+
+  expect(await attempt()).toBe(429);
+  await expect(page.getByRole("alert")).toContainText(/Too many failed sign-in attempts\. Please try again in 1[45] minutes/);
+});
