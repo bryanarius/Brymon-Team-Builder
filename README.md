@@ -1,5 +1,7 @@
 # Brymon Team Builder
 
+[![CI](https://github.com/bryanarius/Brymon-Team-Builder/actions/workflows/ci.yml/badge.svg)](https://github.com/bryanarius/Brymon-Team-Builder/actions/workflows/ci.yml)
+
 A full-stack Pokémon team builder: build, analyze, save, and share competitive teams, with a damage calculator, meta usage stats, and Pokémon Showdown import/export.
 
 Built from scratch with a **custom PHP MVC framework** (no Laravel), **PostgreSQL**, **vanilla JavaScript**, and **React + TypeScript** islands.
@@ -357,7 +359,14 @@ npm run build          # compiles the React + TypeScript islands
 cp .env.example .env   # then add your PostgreSQL and Resend settings
 ```
 
-Create a PostgreSQL database, apply the migrations in `docs/database/migrations/` in filename order, then start the server:
+Create an empty PostgreSQL database and build the schema: the starting tables in `docs/database/brymon-erd.sql`, then every migration in `docs/database/migrations/` in order. A script does both (it connects with psql's usual `PGHOST`, `PGUSER`, `PGPASSWORD` settings):
+
+```bash
+createdb brymon
+scripts/create-database-schema.sh brymon
+```
+
+Then start the server:
 
 ```bash
 php -S localhost:8000 -t public
@@ -394,12 +403,15 @@ FEEDBACK_EMAIL=you@example.com
 
 ```bash
 ./vendor/bin/phpunit   # unit tests, plus integration tests against a real PostgreSQL database
+npm test               # all the JavaScript tests: both commands below
 npm run test:ts        # Vitest + React Testing Library
 npm run test:js        # Node test runner for the vanilla JavaScript
 npx playwright test    # end-to-end tests (start the PHP server first)
 ```
 
-Integration tests use a separate `brymon_test` database, configured in `.env.testing`, so they never touch development or production data.
+Integration tests use a separate `brymon_test` database, configured in `.env.testing`, so they never touch development or production data. Create it the same way: `createdb brymon_test && scripts/create-database-schema.sh brymon_test`.
+
+**CI:** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, build, Vitest, node:test, and PHPUnit on every push and pull request. PHPUnit runs against a fresh PostgreSQL 17 database built by the same script, which also proves the migrations still build the schema from nothing. The Playwright suite runs locally only for now: it needs a seeded database and a running server.
 
 They cover:
 

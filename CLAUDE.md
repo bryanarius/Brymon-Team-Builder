@@ -81,7 +81,9 @@ Vanilla JS, no build step or bundler — files are included directly by views (e
 
 ### Database
 
-PostgreSQL, accessed only via PDO prepared statements (no ORM). Core tables: `users`, `teams` (owned by a user), `team_pokemon` (up to 6 per team, ordered by `slot_number`, storing ability/item/nature/4 moves/EVs/IVs). The schema is defined by incremental, hand-applied SQL migrations under `docs/database/migrations/`, with a reference ERD dump at `docs/database/brymon-erd.sql`; a `migrations` table tracks which have been applied.
+PostgreSQL, accessed only via PDO prepared statements (no ORM). Core tables: `users`, `teams` (owned by a user), `team_pokemon` (up to 6 per team, ordered by `slot_number`, storing ability/item/nature/4 moves/EVs/IVs). The schema is `docs/database/brymon-erd.sql` (the starting tables) plus incremental SQL migrations under `docs/database/migrations/`; a `migrations` table tracks which have been applied. `scripts/create-database-schema.sh <db>` builds both into an empty database (new local, test, and CI databases); existing databases get new migrations applied by hand.
+
+CI (`.github/workflows/ci.yml`) runs the type-check/build, Vitest, node:test, and PHPUnit against a fresh PostgreSQL 17 built by that script. Playwright isn't in CI.
 
 ## Environment configuration
 

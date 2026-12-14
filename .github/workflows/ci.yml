@@ -1,0 +1,107 @@
+# Runs on every push to main and every pull request:
+# - frontend: TypeScript type-check and build, Vitest, node:test
+# - php: PHPUnit (Unit + Integration) against a real PostgreSQL database
+#   built from docs/database by scripts/create-database-schema.sh
+#
+# The Playwright suite isn't run here yet: it needs a seeded database and a
+# running app server. Run it locally (see README, Testing).
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same branch cancels the run still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: TypeScript and JavaScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # Type-checks, then compiles resources/ts into public/build.
+      - run: npm run build
+
+      # node:test (tests/JS) and Vitest (tests/TS).
+      - run: npm test
+
+  php:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: brymon
+          POSTGRES_PASSWORD: brymon
+          POSTGRES_DB: brymon_test
+        ports:
+          - 5432:5432
+        # Wait until PostgreSQL accepts connections before the steps run.
+        options: >-
+          --health-cmd "pg_isready -U brymon"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: brymon
+      PGPASSWORD: brymon
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The same PHP version as production (see Dockerfile).
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: pdo_pgsql
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Build the test database schema
+        run: scripts/create-database-schema.sh brymon_test
+
+      # tests/bootstrap.php reads .env.testing, which is git-ignored.
+      - name: Write .env.testing
+        run: |
+          cat > .env.testing <<'ENV'
+          APP_ENV=testing
+          APP_URL=http://localhost:8000
+          DB_HOST=localhost
+          DB_PORT=5432
+          DB_NAME=brymon_test
+          DB_USER=brymon
+          DB_PASSWORD=brymon
+          ENV
+
+      - run: vendor/bin/phpunit

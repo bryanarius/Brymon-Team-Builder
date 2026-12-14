@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "npm run typecheck && vite build",
     "typecheck": "tsc",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run test:js && npm run test:ts",
     "test:js": "node --test \"tests/JS/*.test.js\"",
     "test:ts": "vitest run"
   },
