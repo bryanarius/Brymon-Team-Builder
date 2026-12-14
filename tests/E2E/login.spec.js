@@ -39,3 +39,15 @@ test("user can login and logout", async ({ page }) => {
     page.getByRole("link", { name: "Sign In" }).first(),
   ).toBeVisible();
 });
+
+test("the session cookie can't be read by page scripts or sent cross-site", async ({ page, context }) => {
+  await page.goto("/login");
+
+  const session = (await context.cookies()).find((cookie) => cookie.name === "PHPSESSID");
+
+  expect(session?.httpOnly).toBe(true);
+  expect(session?.sameSite).toBe("Lax");
+  // Not readable from JavaScript on the page.
+  expect(await page.evaluate(() => document.cookie)).not.toContain("PHPSESSID");
+  // Secure is production-only (local development is plain HTTP).
+});

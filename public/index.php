@@ -65,7 +65,32 @@ set_exception_handler(
 |--------------------------------------------------------------------------
 | Session
 |--------------------------------------------------------------------------
+|
+| The session cookie is:
+| - HttpOnly: page scripts can't read it, so injected JavaScript can't steal
+|   a signed-in session.
+| - Secure in production: only sent over HTTPS. (Render and Cloudflare end
+|   HTTPS before the request reaches PHP, so it's set by environment rather
+|   than by checking $_SERVER['HTTPS'], which is empty behind the proxy.)
+|   Local development is plain HTTP, so it's off there.
+| - SameSite=Lax: not sent on cross-site form posts, a second layer behind
+|   the CSRF tokens. Still sent when following a link here from elsewhere.
+|
+| Strict mode refuses session ids the server didn't create, so an attacker
+| can't plant a known id in someone's browser (session fixation).
+|
 */
+
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
+
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'secure' => $isProduction,
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
 
 session_start();
 
