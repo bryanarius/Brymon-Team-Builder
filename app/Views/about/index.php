@@ -18,7 +18,7 @@ $featureGroups = [
         'icon' => 'fa-hammer',
         'title' => 'Build',
         'items' => [
-            'Every Pokémon, with full sets: ability, item, nature, moves, EVs, IVs, and Tera type',
+            'Every Pokémon, with full sets: ability, item, nature, moves, EVs, and IVs',
             'Regional forms and Mega Evolutions, with the Mega Stone equipped for you',
             'Popular Sets from this month\'s usage stats, one click each',
             'Showdown import and export; moves a Pokémon can\'t learn are named, not saved',
@@ -75,10 +75,10 @@ $credits = [
 ];
 
 $techGroups = [
-    'Backend' => ['PHP 8, with a hand-written MVC (no framework)', 'PostgreSQL through PDO', 'Sessions, CSRF protection, and validation written from scratch'],
+    'Backend' => ['PHP 8, with a hand-written MVC (no framework)', 'PostgreSQL through PDO', 'Sessions, CSRF protection, rate limiting, and validation written from scratch'],
     'Frontend' => ['Server-rendered HTML and CSS', 'Vanilla JavaScript', 'React and TypeScript islands, built with Vite', 'Motion for animation'],
-    'Testing' => ['PHPUnit, with integration tests on PostgreSQL', 'Vitest and React Testing Library', 'Node\'s test runner', 'Playwright end-to-end'],
-    'Deployment' => ['Docker', 'Render', 'Resend for email'],
+    'Testing' => ['PHPUnit, with integration tests on PostgreSQL', 'Vitest and React Testing Library', 'Node\'s test runner', 'Playwright end-to-end', 'GitHub Actions on every push'],
+    'Deployment' => ['Docker, serving with Apache', 'Render', 'Resend for email'],
 ];
 
 $releases = [
@@ -99,17 +99,10 @@ $releases = [
     ],
     [
         'name' => 'Version 3',
-        'when' => 'In progress',
-        'text' => 'React islands for the calculator, analysis, and home page; bug reports and suggestions; follower lists, notifications, trainer search, and bookmarks.',
+        'when' => 'December 2026',
+        'text' => 'React islands for the calculator, analysis, and home page; bug reports and suggestions; follower lists, notifications, trainer search, bookmarks, and a dashboard that loads more as you scroll. Then hardening: rate limiting, security headers, stricter validation, and tests running on every push.',
         'current' => true,
     ],
-];
-
-$nextUp = [
-    'A page for reviewing bug reports and suggestions',
-    'Every test suite running on each push (CI)',
-    'The team builder rebuilt in React',
-    'Automated accessibility checks',
 ];
 
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
@@ -311,12 +304,12 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
             </ol>
 
             <div class="about-next" data-reveal>
-                <h3>Next up</h3>
-                <ul>
-                    <?php foreach ($nextUp as $item): ?>
-                        <li><?= $escape($item) ?></li>
-                    <?php endforeach; ?>
-                </ul>
+                <h3>What's next</h3>
+                <p>
+                    Brymon is complete and in maintenance: bug fixes, and
+                    keeping its Pokémon data and usage stats current.
+                    Found a bug? <a href="/feedback">Send a report</a>.
+                </p>
             </div>
         </div>
     </section>

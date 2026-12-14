@@ -171,8 +171,7 @@
 }
 
 .about-feature-card ul,
-.about-tech-group ul,
-.about-next ul {
+.about-tech-group ul {
   display: grid;
   gap: 0.55rem;
   margin: 0 0 1.25rem;
@@ -181,16 +180,14 @@
 }
 
 .about-feature-card li,
-.about-tech-group li,
-.about-next li {
+.about-tech-group li {
   position: relative;
   padding-left: 1.4rem;
   color: #dce7f6;
   line-height: 1.5;
 }
 
-.about-feature-card li::before,
-.about-next li::before {
+.about-feature-card li::before {
   content: "✓";
   position: absolute;
   left: 0;
@@ -411,12 +408,13 @@
   font-size: 1.1rem;
 }
 
-.about-next ul {
+.about-next p {
   margin: 0;
+  color: #dce7f6;
+  line-height: 1.6;
 }
 
-.about-next li::before {
-  content: "→";
+.about-next a {
   color: var(--accent);
 }
 

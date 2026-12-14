@@ -74,7 +74,7 @@ require dirname(__DIR__) . '/layouts/header.php';
                 </p>
 
                 <ul class="home-import-demo-points">
-                    <li>Nicknames, gender, alternate forms, and Hidden Power types</li>
+                    <li>Nicknames, alternate forms, and Hidden Power types</li>
                     <li>Moves a Pokémon can't learn are left out and named</li>
                     <li>Export back to Showdown in one click</li>
                 </ul>
@@ -128,7 +128,7 @@ require dirname(__DIR__) . '/layouts/header.php';
                     'visual' => 'meta',
                     'eyebrow' => 'Meta usage stats',
                     'title' => "Build from what's winning right now.",
-                    'text' => 'The most-used Pokémon in every Smogon format, refreshed monthly, with the moves, items, and spreads players actually run.',
+                    'text' => 'The most-used Pokémon in nine current formats, from OU to VGC, refreshed monthly, with the moves, items, and spreads players actually run.',
                     'link' => ['href' => '/meta', 'label' => 'See the meta'],
                 ],
                 [
@@ -207,8 +207,8 @@ require dirname(__DIR__) . '/layouts/header.php';
 
                         <p>
                             Browse 1,000+ Pokémon with type, generation,
-                            and region filters, evolution lines, and a full
-                            Mega Evolution gallery.
+                            and region filters, evolution lines, and Mega
+                            Evolutions for every Pokémon that has one.
                         </p>
                     </div>
                 </article>
